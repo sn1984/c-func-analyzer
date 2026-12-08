@@ -1,0 +1,3661 @@
+{
+ "summary": {
+  "project": "ディーゼル",
+  "files": 6,
+  "c_files": 3,
+  "h_files": 3,
+  "lines": 253,
+  "functions": 13,
+  "static_functions": 4,
+  "globals": 6,
+  "structs": 2,
+  "enums": 0,
+  "macros": 28,
+  "typedefs": 7,
+  "features": 3,
+  "critical_sections": 9,
+  "lock_warnings": 1,
+  "guards": 6,
+  "parse_error_lines": 0,
+  "duplicate_function_names": [],
+  "isr_functions": [
+   "Diag_AdcIsr"
+  ]
+ },
+ "files": [
+  {
+   "path": "DiagCfg.h",
+   "encoding": "utf-8",
+   "lines": 19,
+   "includes": [],
+   "prototypes": [],
+   "structs": [],
+   "enums": [],
+   "typedefs": [],
+   "macros": [
+    {
+     "name": "DIAGCFG_H",
+     "params": null,
+     "value": "",
+     "line": 2,
+     "cond": [
+      "!defined(DIAGCFG_H)"
+     ]
+    },
+    {
+     "name": "ENGINE_GASOLINE",
+     "params": null,
+     "value": "1u",
+     "line": 3,
+     "cond": [
+      "!defined(DIAGCFG_H)"
+     ]
+    },
+    {
+     "name": "ENGINE_DIESEL",
+     "params": null,
+     "value": "2u",
+     "line": 4,
+     "cond": [
+      "!defined(DIAGCFG_H)"
+     ]
+    },
+    {
+     "name": "ENGINE_TYPE",
+     "params": null,
+     "value": "ENGINE_DIESEL",
+     "line": 6,
+     "cond": [
+      "!defined(DIAGCFG_H)",
+      "!defined(ENGINE_TYPE)"
+     ]
+    },
+    {
+     "name": "DIAG_DTC_QUEUE_SIZE",
+     "params": null,
+     "value": "16u",
+     "line": 8,
+     "cond": [
+      "!defined(DIAGCFG_H)"
+     ]
+    },
+    {
+     "name": "DIAG_MAX_SENSOR",
+     "params": null,
+     "value": "8u",
+     "line": 9,
+     "cond": [
+      "!defined(DIAGCFG_H)"
+     ]
+    },
+    {
+     "name": "DEM_EVENT_MISFIRE",
+     "params": null,
+     "value": "10u",
+     "line": 10,
+     "cond": [
+      "!defined(DIAGCFG_H)"
+     ]
+    },
+    {
+     "name": "DEM_EVENT_O2_SENSOR",
+     "params": null,
+     "value": "11u",
+     "line": 11,
+     "cond": [
+      "!defined(DIAGCFG_H)"
+     ]
+    },
+    {
+     "name": "DEM_EVENT_DPF_CLOGGED",
+     "params": null,
+     "value": "20u",
+     "line": 12,
+     "cond": [
+      "!defined(DIAGCFG_H)"
+     ]
+    },
+    {
+     "name": "DEM_EVENT_EGR_STUCK",
+     "params": null,
+     "value": "21u",
+     "line": 13,
+     "cond": [
+      "!defined(DIAGCFG_H)"
+     ]
+    },
+    {
+     "name": "DEM_EVENT_SENSOR_RANGE",
+     "params": null,
+     "value": "30u",
+     "line": 14,
+     "cond": [
+      "!defined(DIAGCFG_H)"
+     ]
+    },
+    {
+     "name": "DIAG_MODULE_ID",
+     "params": null,
+     "value": "0x80u",
+     "line": 15,
+     "cond": [
+      "!defined(DIAGCFG_H)"
+     ]
+    },
+    {
+     "name": "DIAG_E_PARAM_POINTER",
+     "params": null,
+     "value": "0x01u",
+     "line": 16,
+     "cond": [
+      "!defined(DIAGCFG_H)"
+     ]
+    },
+    {
+     "name": "DIAG_E_UNINIT",
+     "params": null,
+     "value": "0x02u",
+     "line": 17,
+     "cond": [
+      "!defined(DIAGCFG_H)"
+     ]
+    }
+   ],
+   "globals": [],
+   "conditions": [
+    {
+     "cond": "#ifndef DIAGCFG_H",
+     "line": 1,
+     "end": 18
+    },
+    {
+     "cond": "#ifndef ENGINE_TYPE",
+     "line": 5,
+     "end": 7
+    }
+   ],
+   "parse_errors": 0,
+   "error_lines": [],
+   "functions": []
+  },
+  {
+   "path": "DiagMonitor.c",
+   "encoding": "utf-8",
+   "lines": 124,
+   "includes": [
+    "Std_Types.h",
+    "DiagCfg.h",
+    "DiagQueue.h",
+    "SchM_Diag.h"
+   ],
+   "prototypes": [],
+   "structs": [],
+   "enums": [],
+   "typedefs": [],
+   "macros": [
+    {
+     "name": "DIAG_STATE_UNINIT",
+     "params": null,
+     "value": "0u",
+     "line": 15,
+     "cond": []
+    },
+    {
+     "name": "DIAG_STATE_RUN",
+     "params": null,
+     "value": "1u",
+     "line": 16,
+     "cond": []
+    }
+   ],
+   "globals": [
+    {
+     "name": "Diag_EventQueue",
+     "type": "DiagQueue_Type",
+     "line": 7,
+     "static": true,
+     "extern": false,
+     "const": false,
+     "volatile": false,
+     "array": false,
+     "decl": "static DiagQueue_Type Diag_EventQueue;",
+     "init": "",
+     "cond": []
+    },
+    {
+     "name": "Diag_SensorRaw",
+     "type": "uint16",
+     "line": 8,
+     "static": true,
+     "extern": false,
+     "const": false,
+     "volatile": true,
+     "array": true,
+     "decl": "static volatile uint16 Diag_SensorRaw[DIAG_MAX_SENSOR];",
+     "init": "",
+     "cond": []
+    },
+    {
+     "name": "Diag_State",
+     "type": "uint8",
+     "line": 9,
+     "static": true,
+     "extern": false,
+     "const": false,
+     "volatile": false,
+     "array": false,
+     "decl": "static uint8 Diag_State = 0u;",
+     "init": "0u",
+     "cond": []
+    },
+    {
+     "name": "Diag_ErrorCounter",
+     "type": "uint32",
+     "line": 10,
+     "static": true,
+     "extern": false,
+     "const": false,
+     "volatile": false,
+     "array": false,
+     "decl": "static uint32 Diag_ErrorCounter;",
+     "init": "",
+     "cond": []
+    },
+    {
+     "name": "Diag_DpfPressure",
+     "type": "uint16",
+     "line": 12,
+     "static": true,
+     "extern": false,
+     "const": false,
+     "volatile": false,
+     "array": false,
+     "decl": "static uint16 Diag_DpfPressure;",
+     "init": "",
+     "cond": [
+      "(ENGINE_TYPE == ENGINE_DIESEL)"
+     ]
+    }
+   ],
+   "conditions": [
+    {
+     "cond": "#if (ENGINE_TYPE == ENGINE_DIESEL)",
+     "line": 11,
+     "end": 13
+    },
+    {
+     "cond": "#if (ENGINE_TYPE == ENGINE_GASOLINE)",
+     "line": 59,
+     "end": 92
+    },
+    {
+     "cond": "#if (ENGINE_TYPE == ENGINE_GASOLINE)",
+     "line": 108,
+     "end": 113
+    }
+   ],
+   "parse_errors": 0,
+   "error_lines": [],
+   "functions": [
+    "Diag_Init",
+    "Diag_AdcIsr",
+    "Diag_CheckSensorRange",
+    "Diag_CheckMisfire",
+    "Diag_CheckDpf",
+    "Diag_CheckEgr",
+    "Diag_MainFunction",
+    "Diag_GetErrorCount"
+   ]
+  },
+  {
+   "path": "DiagQueue.c",
+   "encoding": "utf-8",
+   "lines": 53,
+   "includes": [
+    "DiagQueue.h",
+    "Os.h"
+   ],
+   "prototypes": [],
+   "structs": [],
+   "enums": [],
+   "typedefs": [],
+   "macros": [],
+   "globals": [],
+   "conditions": [],
+   "parse_errors": 0,
+   "error_lines": [],
+   "functions": [
+    "DiagQueue_Push",
+    "DiagQueue_Pop",
+    "DiagQueue_GetCount"
+   ]
+  },
+  {
+   "path": "DiagQueue.h",
+   "encoding": "utf-8",
+   "lines": 20,
+   "includes": [
+    "Std_Types.h",
+    "DiagCfg.h"
+   ],
+   "prototypes": [
+    {
+     "name": "DiagQueue_Push",
+     "line": 17,
+     "signature": "extern Std_ReturnType DiagQueue_Push(DiagQueue_Type * q, uint16 eventId, uint8 status);",
+     "static": false
+    },
+    {
+     "name": "DiagQueue_Pop",
+     "line": 18,
+     "signature": "extern Std_ReturnType DiagQueue_Pop(DiagQueue_Type * q, DiagQueue_EntryType * out);",
+     "static": false
+    }
+   ],
+   "structs": [
+    {
+     "name": "DiagQueue_EntryType",
+     "kind": "struct",
+     "file": "DiagQueue.h",
+     "line": 5,
+     "fields": [
+      {
+       "name": "eventId",
+       "type": "uint16"
+      },
+      {
+       "name": "status",
+       "type": "uint8"
+      }
+     ]
+    },
+    {
+     "name": "DiagQueue_Type",
+     "kind": "struct",
+     "file": "DiagQueue.h",
+     "line": 10,
+     "fields": [
+      {
+       "name": "buf",
+       "type": "DiagQueue_EntryType[]"
+      },
+      {
+       "name": "head",
+       "type": "uint8"
+      },
+      {
+       "name": "tail",
+       "type": "uint8"
+      },
+      {
+       "name": "count",
+       "type": "uint8"
+      }
+     ]
+    }
+   ],
+   "enums": [],
+   "typedefs": [
+    {
+     "name": "DiagQueue_EntryType",
+     "type": "struct { uint16 eventId; uint8 status; }",
+     "line": 5,
+     "is_func_ptr": false
+    },
+    {
+     "name": "DiagQueue_Type",
+     "type": "struct { DiagQueue_EntryType buf[DIAG_DTC_QUEUE_SIZE]; uint…",
+     "line": 10,
+     "is_func_ptr": false
+    }
+   ],
+   "macros": [
+    {
+     "name": "DIAGQUEUE_H",
+     "params": null,
+     "value": "",
+     "line": 2,
+     "cond": [
+      "!defined(DIAGQUEUE_H)"
+     ]
+    }
+   ],
+   "globals": [],
+   "conditions": [
+    {
+     "cond": "#ifndef DIAGQUEUE_H",
+     "line": 1,
+     "end": 19
+    }
+   ],
+   "parse_errors": 0,
+   "error_lines": [],
+   "functions": []
+  },
+  {
+   "path": "EgrCtrl.c",
+   "encoding": "utf-8",
+   "lines": 18,
+   "includes": [
+    "Std_Types.h",
+    "Os.h"
+   ],
+   "prototypes": [],
+   "structs": [],
+   "enums": [],
+   "typedefs": [],
+   "macros": [],
+   "globals": [
+    {
+     "name": "Egr_Position",
+     "type": "uint8",
+     "line": 3,
+     "static": true,
+     "extern": false,
+     "const": false,
+     "volatile": false,
+     "array": false,
+     "decl": "static uint8 Egr_Position;",
+     "init": "",
+     "cond": []
+    }
+   ],
+   "conditions": [],
+   "parse_errors": 0,
+   "error_lines": [],
+   "functions": [
+    "Egr_Update",
+    "Egr_IsStuck"
+   ]
+  },
+  {
+   "path": "Std_Types.h",
+   "encoding": "utf-8",
+   "lines": 19,
+   "includes": [],
+   "prototypes": [],
+   "structs": [],
+   "enums": [],
+   "typedefs": [
+    {
+     "name": "uint8",
+     "type": "unsigned char",
+     "line": 3,
+     "is_func_ptr": false
+    },
+    {
+     "name": "uint16",
+     "type": "unsigned short",
+     "line": 4,
+     "is_func_ptr": false
+    },
+    {
+     "name": "uint32",
+     "type": "unsigned long",
+     "line": 5,
+     "is_func_ptr": false
+    },
+    {
+     "name": "Std_ReturnType",
+     "type": "uint8",
+     "line": 6,
+     "is_func_ptr": false
+    },
+    {
+     "name": "boolean",
+     "type": "uint8",
+     "line": 7,
+     "is_func_ptr": false
+    }
+   ],
+   "macros": [
+    {
+     "name": "STD_TYPES_H",
+     "params": null,
+     "value": "",
+     "line": 2,
+     "cond": [
+      "!defined(STD_TYPES_H)"
+     ]
+    },
+    {
+     "name": "E_OK",
+     "params": null,
+     "value": "((Std_ReturnType)0u)",
+     "line": 8,
+     "cond": [
+      "!defined(STD_TYPES_H)"
+     ]
+    },
+    {
+     "name": "E_NOT_OK",
+     "params": null,
+     "value": "((Std_ReturnType)1u)",
+     "line": 9,
+     "cond": [
+      "!defined(STD_TYPES_H)"
+     ]
+    },
+    {
+     "name": "TRUE",
+     "params": null,
+     "value": "1u",
+     "line": 10,
+     "cond": [
+      "!defined(STD_TYPES_H)"
+     ]
+    },
+    {
+     "name": "FALSE",
+     "params": null,
+     "value": "0u",
+     "line": 11,
+     "cond": [
+      "!defined(STD_TYPES_H)"
+     ]
+    },
+    {
+     "name": "NULL_PTR",
+     "params": null,
+     "value": "((void *)0)",
+     "line": 12,
+     "cond": [
+      "!defined(STD_TYPES_H)"
+     ]
+    },
+    {
+     "name": "rettype",
+     "params": null,
+     "value": "rettype",
+     "line": 13,
+     "cond": [
+      "!defined(STD_TYPES_H)"
+     ]
+    },
+    {
+     "name": "ptrtype",
+     "params": null,
+     "value": "* ptrtype *",
+     "line": 14,
+     "cond": [
+      "!defined(STD_TYPES_H)"
+     ]
+    },
+    {
+     "name": "const",
+     "params": null,
+     "value": "ptrtype * const ptrtype *",
+     "line": 15,
+     "cond": [
+      "!defined(STD_TYPES_H)"
+     ]
+    },
+    {
+     "name": "type",
+     "params": null,
+     "value": "type",
+     "line": 16,
+     "cond": [
+      "!defined(STD_TYPES_H)"
+     ]
+    },
+    {
+     "name": "static",
+     "params": null,
+     "value": "static",
+     "line": 17,
+     "cond": [
+      "!defined(STD_TYPES_H)"
+     ]
+    }
+   ],
+   "globals": [],
+   "conditions": [
+    {
+     "cond": "#ifndef STD_TYPES_H",
+     "line": 1,
+     "end": 18
+    }
+   ],
+   "parse_errors": 0,
+   "error_lines": [],
+   "functions": []
+  }
+ ],
+ "functions": {
+  "Diag_Init": {
+   "name": "Diag_Init",
+   "file": "DiagMonitor.c",
+   "line": 18,
+   "end_line": 31,
+   "loc": 14,
+   "signature": "FUNC(void, DIAG_CODE) Diag_Init(void)",
+   "return_type": "void",
+   "params": [
+    {
+     "name": null,
+     "decl": "void"
+    }
+   ],
+   "static": false,
+   "inline": false,
+   "comment": "",
+   "cond": [],
+   "source": "FUNC(void, DIAG_CODE) Diag_Init(void)\n{\n    uint8 i;\n    SchM_Enter_Diag_DIAG_EXCLUSIVE_AREA_0();\n    for (i = 0u; i < DIAG_MAX_SENSOR; i++)\n    {\n        Diag_SensorRaw[i] = 0u;\n    }\n    Diag_EventQueue.head = 0u;\n    Diag_EventQueue.tail = 0u;\n    Diag_EventQueue.count = 0u;\n    Diag_State = DIAG_STATE_RUN;\n    SchM_Exit_Diag_DIAG_EXCLUSIVE_AREA_0();\n}",
+   "calls": [
+    {
+     "name": "SchM_Enter_Diag_DIAG_EXCLUSIVE_AREA_0",
+     "line": 21,
+     "args": []
+    },
+    {
+     "name": "SchM_Exit_Diag_DIAG_EXCLUSIVE_AREA_0",
+     "line": 30,
+     "args": []
+    }
+   ],
+   "indirect_calls": [],
+   "complexity": 2,
+   "max_loop_depth": 1,
+   "returns": 0,
+   "strings": [],
+   "types_used": [
+    "uint8"
+   ],
+   "body_hash": "31c353e80fd7",
+   "token_count": 57,
+   "globals_read": [],
+   "globals_written": [
+    "Diag_EventQueue",
+    "Diag_SensorRaw",
+    "Diag_State"
+   ],
+   "globals_rw": [],
+   "globals_addr": [],
+   "global_access_lines": {
+    "Diag_EventQueue": [
+     26,
+     27,
+     28
+    ],
+    "Diag_SensorRaw": [
+     24
+    ],
+    "Diag_State": [
+     29
+    ]
+   },
+   "macros_used": [
+    "DIAG_MAX_SENSOR",
+    "DIAG_STATE_RUN"
+   ],
+   "enum_consts_used": [],
+   "critical_sections": [
+    {
+     "kind": "ExclusiveArea(SchM)",
+     "resource": "Diag_DIAG_EXCLUSIVE_AREA_0",
+     "enter_api": "SchM_Enter_Diag_DIAG_EXCLUSIVE_AREA_0",
+     "start": 21,
+     "end": 30,
+     "globals_read": [],
+     "globals_written": [
+      "Diag_EventQueue",
+      "Diag_SensorRaw",
+      "Diag_State"
+     ],
+     "calls": [],
+     "nested_in": [],
+     "exit_api": "SchM_Exit_Diag_DIAG_EXCLUSIVE_AREA_0"
+    }
+   ],
+   "lock_warnings": [],
+   "lock_calls": [
+    {
+     "api": "SchM_Enter_Diag_DIAG_EXCLUSIVE_AREA_0",
+     "action": "enter",
+     "kind": "ExclusiveArea(SchM)",
+     "resource": "Diag_DIAG_EXCLUSIVE_AREA_0",
+     "line": 21
+    },
+    {
+     "api": "SchM_Exit_Diag_DIAG_EXCLUSIVE_AREA_0",
+     "action": "exit",
+     "kind": "ExclusiveArea(SchM)",
+     "resource": "Diag_DIAG_EXCLUSIVE_AREA_0",
+     "line": 30
+    }
+   ],
+   "guards": [],
+   "queue_ops": [],
+   "diag_calls": [],
+   "is_queue_func": false,
+   "id": "Diag_Init",
+   "callees": [],
+   "callers": [],
+   "external_calls": [
+    "SchM_Enter_Diag_DIAG_EXCLUSIVE_AREA_0",
+    "SchM_Exit_Diag_DIAG_EXCLUSIVE_AREA_0"
+   ],
+   "fan_in": 0,
+   "fan_out": 0,
+   "recursive": false,
+   "context": "",
+   "unused": false,
+   "reached_from_isr": [],
+   "always_called_in_cs": false,
+   "called_in_cs_by": [],
+   "feature": "F01"
+  },
+  "Diag_AdcIsr": {
+   "name": "Diag_AdcIsr",
+   "file": "DiagMonitor.c",
+   "line": 34,
+   "end_line": 44,
+   "loc": 11,
+   "signature": "ISR(Diag_AdcIsr)",
+   "return_type": "ISR",
+   "params": [],
+   "static": false,
+   "inline": false,
+   "comment": " ADC 変換完了割込み",
+   "cond": [],
+   "source": "ISR(Diag_AdcIsr)\n{\n    uint8 ch = Adc_GetChannel();\n    if (ch >= DIAG_MAX_SENSOR)\n    {\n        return;\n    }\n    Diag_SensorRaw[ch] = Adc_ReadResult(ch);\n    Diag_ErrorCounter++;      /* 排他なしで書き込み */\n    (void)DiagQueue_Push(&Diag_EventQueue, DEM_EVENT_SENSOR_RANGE, 1u);\n}",
+   "calls": [
+    {
+     "name": "Adc_GetChannel",
+     "line": 36,
+     "args": []
+    },
+    {
+     "name": "Adc_ReadResult",
+     "line": 41,
+     "args": [
+      "ch"
+     ]
+    },
+    {
+     "name": "DiagQueue_Push",
+     "line": 43,
+     "args": [
+      "&Diag_EventQueue",
+      "DEM_EVENT_SENSOR_RANGE",
+      "1u"
+     ]
+    }
+   ],
+   "indirect_calls": [],
+   "complexity": 2,
+   "max_loop_depth": 0,
+   "returns": 1,
+   "strings": [],
+   "types_used": [
+    "uint8"
+   ],
+   "body_hash": "077916a6896f",
+   "token_count": 45,
+   "globals_read": [],
+   "globals_written": [
+    "Diag_ErrorCounter",
+    "Diag_SensorRaw"
+   ],
+   "globals_rw": [],
+   "globals_addr": [
+    "Diag_EventQueue"
+   ],
+   "global_access_lines": {
+    "Diag_ErrorCounter": [
+     42
+    ],
+    "Diag_SensorRaw": [
+     41
+    ]
+   },
+   "macros_used": [
+    "DEM_EVENT_SENSOR_RANGE",
+    "DIAG_MAX_SENSOR"
+   ],
+   "enum_consts_used": [],
+   "critical_sections": [],
+   "lock_warnings": [],
+   "lock_calls": [],
+   "guards": [
+    {
+     "kinds": [
+      "早期リターン(入口ガード)",
+      "範囲チェック"
+     ],
+     "condition": "(ch >= DIAG_MAX_SENSOR)",
+     "line": 37,
+     "action": "return",
+     "params": [],
+     "globals": [],
+     "error_calls": []
+    }
+   ],
+   "queue_ops": [
+    {
+     "name": "DiagQueue_Push",
+     "line": 43,
+     "args": [
+      "&Diag_EventQueue",
+      "DEM_EVENT_SENSOR_RANGE",
+      "1u"
+     ]
+    }
+   ],
+   "diag_calls": [],
+   "is_queue_func": false,
+   "id": "Diag_AdcIsr",
+   "callees": [
+    "DiagQueue_Push"
+   ],
+   "callers": [],
+   "external_calls": [
+    "Adc_GetChannel",
+    "Adc_ReadResult"
+   ],
+   "fan_in": 0,
+   "fan_out": 1,
+   "recursive": false,
+   "context": "ISR",
+   "unused": false,
+   "reached_from_isr": [
+    "Diag_AdcIsr"
+   ],
+   "always_called_in_cs": false,
+   "called_in_cs_by": [],
+   "feature": "F01"
+  },
+  "Diag_CheckSensorRange": {
+   "name": "Diag_CheckSensorRange",
+   "file": "DiagMonitor.c",
+   "line": 46,
+   "end_line": 57,
+   "loc": 12,
+   "signature": "STATIC FUNC(void, DIAG_CODE) Diag_CheckSensorRange(uint8 ch)",
+   "return_type": "void",
+   "params": [
+    {
+     "name": "ch",
+     "decl": "uint8 ch"
+    }
+   ],
+   "static": true,
+   "inline": false,
+   "comment": "",
+   "cond": [],
+   "source": "STATIC FUNC(void, DIAG_CODE) Diag_CheckSensorRange(uint8 ch)\n{\n    uint16 v;\n    SuspendAllInterrupts();\n    v = Diag_SensorRaw[ch];\n    ResumeAllInterrupts();\n    if ((v < 100u) || (v > 4000u))\n    {\n        Dem_SetEventStatus(DEM_EVENT_SENSOR_RANGE, DEM_EVENT_STATUS_FAILED);\n        Diag_ErrorCounter++;\n    }\n}",
+   "calls": [
+    {
+     "name": "SuspendAllInterrupts",
+     "line": 49,
+     "args": []
+    },
+    {
+     "name": "ResumeAllInterrupts",
+     "line": 51,
+     "args": []
+    },
+    {
+     "name": "Dem_SetEventStatus",
+     "line": 54,
+     "args": [
+      "DEM_EVENT_SENSOR_RANGE",
+      "DEM_EVENT_STATUS_FAILED"
+     ]
+    }
+   ],
+   "indirect_calls": [],
+   "complexity": 3,
+   "max_loop_depth": 0,
+   "returns": 0,
+   "strings": [],
+   "types_used": [
+    "uint16"
+   ],
+   "body_hash": "7e937223a7bf",
+   "token_count": 46,
+   "globals_read": [
+    "Diag_SensorRaw"
+   ],
+   "globals_written": [
+    "Diag_ErrorCounter"
+   ],
+   "globals_rw": [],
+   "globals_addr": [],
+   "global_access_lines": {
+    "Diag_ErrorCounter": [
+     55
+    ],
+    "Diag_SensorRaw": [
+     50
+    ]
+   },
+   "macros_used": [
+    "DEM_EVENT_SENSOR_RANGE"
+   ],
+   "enum_consts_used": [],
+   "critical_sections": [
+    {
+     "kind": "割込み禁止",
+     "resource": "INTERRUPTS",
+     "enter_api": "SuspendAllInterrupts",
+     "start": 49,
+     "end": 51,
+     "globals_read": [
+      "Diag_SensorRaw"
+     ],
+     "globals_written": [],
+     "calls": [],
+     "nested_in": [],
+     "exit_api": "ResumeAllInterrupts"
+    }
+   ],
+   "lock_warnings": [],
+   "lock_calls": [
+    {
+     "api": "SuspendAllInterrupts",
+     "action": "enter",
+     "kind": "割込み禁止",
+     "resource": "INTERRUPTS",
+     "line": 49
+    },
+    {
+     "api": "ResumeAllInterrupts",
+     "action": "exit",
+     "kind": "割込み禁止",
+     "resource": "INTERRUPTS",
+     "line": 51
+    }
+   ],
+   "guards": [],
+   "queue_ops": [],
+   "diag_calls": [
+    {
+     "kind": "Dem(イベント/DTC)",
+     "api": "Dem_SetEventStatus",
+     "id": "DEM_EVENT_SENSOR_RANGE",
+     "line": 54
+    }
+   ],
+   "is_queue_func": false,
+   "id": "Diag_CheckSensorRange",
+   "callees": [],
+   "callers": [
+    "Diag_MainFunction"
+   ],
+   "external_calls": [
+    "Dem_SetEventStatus",
+    "ResumeAllInterrupts",
+    "SuspendAllInterrupts"
+   ],
+   "fan_in": 1,
+   "fan_out": 0,
+   "recursive": false,
+   "context": "",
+   "unused": false,
+   "reached_from_isr": [],
+   "always_called_in_cs": false,
+   "called_in_cs_by": [],
+   "feature": "F01"
+  },
+  "Diag_CheckMisfire": {
+   "name": "Diag_CheckMisfire",
+   "file": "DiagMonitor.c",
+   "line": 60,
+   "end_line": 67,
+   "loc": 8,
+   "signature": "STATIC FUNC(void, DIAG_CODE) Diag_CheckMisfire(void)",
+   "return_type": "void",
+   "params": [
+    {
+     "name": null,
+     "decl": "void"
+    }
+   ],
+   "static": true,
+   "inline": false,
+   "comment": "",
+   "cond": [
+    "(ENGINE_TYPE == ENGINE_GASOLINE)"
+   ],
+   "source": "STATIC FUNC(void, DIAG_CODE) Diag_CheckMisfire(void)\n{\n    if (Misfire_GetCount() > 5u)\n    {\n        Dem_SetEventStatus(DEM_EVENT_MISFIRE, DEM_EVENT_STATUS_FAILED);\n    }\n    Dem_SetEventStatus(DEM_EVENT_O2_SENSOR, O2_IsOk() ? DEM_EVENT_STATUS_PASSED : DEM_EVENT_STATUS_FAILED);\n}",
+   "calls": [
+    {
+     "name": "Misfire_GetCount",
+     "line": 62,
+     "args": []
+    },
+    {
+     "name": "Dem_SetEventStatus",
+     "line": 64,
+     "args": [
+      "DEM_EVENT_MISFIRE",
+      "DEM_EVENT_STATUS_FAILED"
+     ]
+    },
+    {
+     "name": "Dem_SetEventStatus",
+     "line": 66,
+     "args": [
+      "DEM_EVENT_O2_SENSOR",
+      "O2_IsOk() ? DEM_EVENT_STATUS_PASSED : DEM_EVENT_STATUS_FAILED"
+     ]
+    },
+    {
+     "name": "O2_IsOk",
+     "line": 66,
+     "args": []
+    }
+   ],
+   "indirect_calls": [],
+   "complexity": 3,
+   "max_loop_depth": 0,
+   "returns": 0,
+   "strings": [],
+   "types_used": [],
+   "body_hash": "29e0bd06a6ad",
+   "token_count": 32,
+   "globals_read": [],
+   "globals_written": [],
+   "globals_rw": [],
+   "globals_addr": [],
+   "global_access_lines": {},
+   "macros_used": [
+    "DEM_EVENT_MISFIRE",
+    "DEM_EVENT_O2_SENSOR"
+   ],
+   "enum_consts_used": [],
+   "critical_sections": [],
+   "lock_warnings": [],
+   "lock_calls": [],
+   "guards": [],
+   "queue_ops": [],
+   "diag_calls": [
+    {
+     "kind": "Dem(イベント/DTC)",
+     "api": "Dem_SetEventStatus",
+     "id": "DEM_EVENT_MISFIRE",
+     "line": 64
+    },
+    {
+     "kind": "Dem(イベント/DTC)",
+     "api": "Dem_SetEventStatus",
+     "id": "DEM_EVENT_O2_SENSOR",
+     "line": 66
+    }
+   ],
+   "is_queue_func": false,
+   "id": "Diag_CheckMisfire",
+   "callees": [],
+   "callers": [
+    "Diag_MainFunction"
+   ],
+   "external_calls": [
+    "Dem_SetEventStatus",
+    "Misfire_GetCount",
+    "O2_IsOk"
+   ],
+   "fan_in": 1,
+   "fan_out": 0,
+   "recursive": false,
+   "context": "",
+   "unused": false,
+   "reached_from_isr": [],
+   "always_called_in_cs": false,
+   "called_in_cs_by": [],
+   "feature": "F01"
+  },
+  "Diag_CheckDpf": {
+   "name": "Diag_CheckDpf",
+   "file": "DiagMonitor.c",
+   "line": 69,
+   "end_line": 79,
+   "loc": 11,
+   "signature": "STATIC FUNC(void, DIAG_CODE) Diag_CheckDpf(void)",
+   "return_type": "void",
+   "params": [
+    {
+     "name": null,
+     "decl": "void"
+    }
+   ],
+   "static": true,
+   "inline": false,
+   "comment": "",
+   "cond": [
+    "!((ENGINE_TYPE == ENGINE_GASOLINE))"
+   ],
+   "source": "STATIC FUNC(void, DIAG_CODE) Diag_CheckDpf(void)\n{\n    SchM_Enter_Diag_DIAG_EXCLUSIVE_AREA_1();\n    Diag_DpfPressure = Dpf_ReadPressure();\n    if (Diag_DpfPressure > 800u)\n    {\n        Dem_SetEventStatus(DEM_EVENT_DPF_CLOGGED, DEM_EVENT_STATUS_FAILED);\n        return;   /* 排他区間内で return（バグ） */\n    }\n    SchM_Exit_Diag_DIAG_EXCLUSIVE_AREA_1();\n}",
+   "calls": [
+    {
+     "name": "SchM_Enter_Diag_DIAG_EXCLUSIVE_AREA_1",
+     "line": 71,
+     "args": []
+    },
+    {
+     "name": "Dpf_ReadPressure",
+     "line": 72,
+     "args": []
+    },
+    {
+     "name": "Dem_SetEventStatus",
+     "line": 75,
+     "args": [
+      "DEM_EVENT_DPF_CLOGGED",
+      "DEM_EVENT_STATUS_FAILED"
+     ]
+    },
+    {
+     "name": "SchM_Exit_Diag_DIAG_EXCLUSIVE_AREA_1",
+     "line": 78,
+     "args": []
+    }
+   ],
+   "indirect_calls": [],
+   "complexity": 2,
+   "max_loop_depth": 0,
+   "returns": 1,
+   "strings": [],
+   "types_used": [],
+   "body_hash": "2888cbe8b743",
+   "token_count": 33,
+   "globals_read": [],
+   "globals_written": [],
+   "globals_rw": [
+    "Diag_DpfPressure"
+   ],
+   "globals_addr": [],
+   "global_access_lines": {
+    "Diag_DpfPressure": [
+     72,
+     73
+    ]
+   },
+   "macros_used": [
+    "DEM_EVENT_DPF_CLOGGED"
+   ],
+   "enum_consts_used": [],
+   "critical_sections": [
+    {
+     "kind": "ExclusiveArea(SchM)",
+     "resource": "Diag_DIAG_EXCLUSIVE_AREA_1",
+     "enter_api": "SchM_Enter_Diag_DIAG_EXCLUSIVE_AREA_1",
+     "start": 71,
+     "end": 78,
+     "globals_read": [
+      "Diag_DpfPressure"
+     ],
+     "globals_written": [
+      "Diag_DpfPressure"
+     ],
+     "calls": [
+      "Dem_SetEventStatus",
+      "Dpf_ReadPressure"
+     ],
+     "nested_in": [],
+     "exit_api": "SchM_Exit_Diag_DIAG_EXCLUSIVE_AREA_1"
+    }
+   ],
+   "lock_warnings": [
+    {
+     "type": "排他区間内での return/goto",
+     "line": 76,
+     "detail": "ExclusiveArea(SchM):Diag_DIAG_EXCLUSIVE_AREA_1"
+    }
+   ],
+   "lock_calls": [
+    {
+     "api": "SchM_Enter_Diag_DIAG_EXCLUSIVE_AREA_1",
+     "action": "enter",
+     "kind": "ExclusiveArea(SchM)",
+     "resource": "Diag_DIAG_EXCLUSIVE_AREA_1",
+     "line": 71
+    },
+    {
+     "api": "SchM_Exit_Diag_DIAG_EXCLUSIVE_AREA_1",
+     "action": "exit",
+     "kind": "ExclusiveArea(SchM)",
+     "resource": "Diag_DIAG_EXCLUSIVE_AREA_1",
+     "line": 78
+    }
+   ],
+   "guards": [
+    {
+     "kinds": [
+      "早期リターン(入口ガード)",
+      "範囲チェック"
+     ],
+     "condition": "(Diag_DpfPressure > 800u)",
+     "line": 73,
+     "action": "return",
+     "params": [],
+     "globals": [
+      "Diag_DpfPressure"
+     ],
+     "error_calls": []
+    }
+   ],
+   "queue_ops": [],
+   "diag_calls": [
+    {
+     "kind": "Dem(イベント/DTC)",
+     "api": "Dem_SetEventStatus",
+     "id": "DEM_EVENT_DPF_CLOGGED",
+     "line": 75
+    }
+   ],
+   "is_queue_func": false,
+   "id": "Diag_CheckDpf",
+   "callees": [],
+   "callers": [
+    "Diag_MainFunction"
+   ],
+   "external_calls": [
+    "Dem_SetEventStatus",
+    "Dpf_ReadPressure",
+    "SchM_Enter_Diag_DIAG_EXCLUSIVE_AREA_1",
+    "SchM_Exit_Diag_DIAG_EXCLUSIVE_AREA_1"
+   ],
+   "fan_in": 1,
+   "fan_out": 0,
+   "recursive": false,
+   "context": "",
+   "unused": false,
+   "reached_from_isr": [],
+   "always_called_in_cs": false,
+   "called_in_cs_by": [],
+   "feature": "F01"
+  },
+  "Diag_CheckEgr": {
+   "name": "Diag_CheckEgr",
+   "file": "DiagMonitor.c",
+   "line": 81,
+   "end_line": 91,
+   "loc": 11,
+   "signature": "STATIC FUNC(void, DIAG_CODE) Diag_CheckEgr(void)",
+   "return_type": "void",
+   "params": [
+    {
+     "name": null,
+     "decl": "void"
+    }
+   ],
+   "static": true,
+   "inline": false,
+   "comment": "",
+   "cond": [
+    "!((ENGINE_TYPE == ENGINE_GASOLINE))"
+   ],
+   "source": "STATIC FUNC(void, DIAG_CODE) Diag_CheckEgr(void)\n{\n    GetSpinlock(EGR_SPINLOCK);\n    GetSpinlock(DIAG_QUEUE_SPINLOCK);\n    if (Egr_IsStuck() == TRUE)\n    {\n        Dem_SetEventStatus(DEM_EVENT_EGR_STUCK, DEM_EVENT_STATUS_FAILED);\n    }\n    ReleaseSpinlock(DIAG_QUEUE_SPINLOCK);\n    ReleaseSpinlock(EGR_SPINLOCK);\n}",
+   "calls": [
+    {
+     "name": "GetSpinlock",
+     "line": 83,
+     "args": [
+      "EGR_SPINLOCK"
+     ]
+    },
+    {
+     "name": "GetSpinlock",
+     "line": 84,
+     "args": [
+      "DIAG_QUEUE_SPINLOCK"
+     ]
+    },
+    {
+     "name": "Egr_IsStuck",
+     "line": 85,
+     "args": []
+    },
+    {
+     "name": "Dem_SetEventStatus",
+     "line": 87,
+     "args": [
+      "DEM_EVENT_EGR_STUCK",
+      "DEM_EVENT_STATUS_FAILED"
+     ]
+    },
+    {
+     "name": "ReleaseSpinlock",
+     "line": 89,
+     "args": [
+      "DIAG_QUEUE_SPINLOCK"
+     ]
+    },
+    {
+     "name": "ReleaseSpinlock",
+     "line": 90,
+     "args": [
+      "EGR_SPINLOCK"
+     ]
+    }
+   ],
+   "indirect_calls": [],
+   "complexity": 2,
+   "max_loop_depth": 0,
+   "returns": 0,
+   "strings": [],
+   "types_used": [],
+   "body_hash": "a8f428f0bbea",
+   "token_count": 39,
+   "globals_read": [],
+   "globals_written": [],
+   "globals_rw": [],
+   "globals_addr": [],
+   "global_access_lines": {},
+   "macros_used": [
+    "DEM_EVENT_EGR_STUCK"
+   ],
+   "enum_consts_used": [],
+   "critical_sections": [
+    {
+     "kind": "SpinLock",
+     "resource": "EGR_SPINLOCK",
+     "enter_api": "GetSpinlock",
+     "start": 83,
+     "end": 90,
+     "globals_read": [],
+     "globals_written": [],
+     "calls": [
+      "Dem_SetEventStatus",
+      "Egr_IsStuck"
+     ],
+     "nested_in": [],
+     "exit_api": "ReleaseSpinlock"
+    },
+    {
+     "kind": "SpinLock",
+     "resource": "DIAG_QUEUE_SPINLOCK",
+     "enter_api": "GetSpinlock",
+     "start": 84,
+     "end": 89,
+     "globals_read": [],
+     "globals_written": [],
+     "calls": [
+      "Dem_SetEventStatus",
+      "Egr_IsStuck"
+     ],
+     "nested_in": [
+      "SpinLock:EGR_SPINLOCK"
+     ],
+     "exit_api": "ReleaseSpinlock"
+    }
+   ],
+   "lock_warnings": [],
+   "lock_calls": [
+    {
+     "api": "GetSpinlock",
+     "action": "enter",
+     "kind": "SpinLock",
+     "resource": "EGR_SPINLOCK",
+     "line": 83
+    },
+    {
+     "api": "GetSpinlock",
+     "action": "enter",
+     "kind": "SpinLock",
+     "resource": "DIAG_QUEUE_SPINLOCK",
+     "line": 84
+    },
+    {
+     "api": "ReleaseSpinlock",
+     "action": "exit",
+     "kind": "SpinLock",
+     "resource": "DIAG_QUEUE_SPINLOCK",
+     "line": 89
+    },
+    {
+     "api": "ReleaseSpinlock",
+     "action": "exit",
+     "kind": "SpinLock",
+     "resource": "EGR_SPINLOCK",
+     "line": 90
+    }
+   ],
+   "guards": [],
+   "queue_ops": [],
+   "diag_calls": [
+    {
+     "kind": "Dem(イベント/DTC)",
+     "api": "Dem_SetEventStatus",
+     "id": "DEM_EVENT_EGR_STUCK",
+     "line": 87
+    }
+   ],
+   "is_queue_func": false,
+   "id": "Diag_CheckEgr",
+   "callees": [
+    "Egr_IsStuck"
+   ],
+   "callers": [
+    "Diag_MainFunction"
+   ],
+   "external_calls": [
+    "Dem_SetEventStatus",
+    "GetSpinlock",
+    "ReleaseSpinlock"
+   ],
+   "fan_in": 1,
+   "fan_out": 1,
+   "recursive": false,
+   "context": "",
+   "unused": false,
+   "reached_from_isr": [],
+   "always_called_in_cs": false,
+   "called_in_cs_by": [],
+   "feature": "F01"
+  },
+  "Diag_MainFunction": {
+   "name": "Diag_MainFunction",
+   "file": "DiagMonitor.c",
+   "line": 95,
+   "end_line": 118,
+   "loc": 24,
+   "signature": "FUNC(void, DIAG_CODE) Diag_MainFunction(void)",
+   "return_type": "void",
+   "params": [
+    {
+     "name": null,
+     "decl": "void"
+    }
+   ],
+   "static": false,
+   "inline": false,
+   "comment": " 10ms 周期メイン関数",
+   "cond": [],
+   "source": "FUNC(void, DIAG_CODE) Diag_MainFunction(void)\n{\n    uint8 ch;\n    DiagQueue_EntryType e;\n    if (Diag_State != DIAG_STATE_RUN)\n    {\n        Det_ReportError(DIAG_MODULE_ID, 0u, 0x01u, DIAG_E_UNINIT);\n        return;\n    }\n    for (ch = 0u; ch < DIAG_MAX_SENSOR; ch++)\n    {\n        Diag_CheckSensorRange(ch);\n    }\n#if (ENGINE_TYPE == ENGINE_GASOLINE)\n    Diag_CheckMisfire();\n#else\n    Diag_CheckDpf();\n    Diag_CheckEgr();\n#endif\n    while (DiagQueue_Pop(&Diag_EventQueue, &e) == E_OK)\n    {\n        Dem_SetEventStatus(e.eventId, e.status);\n    }\n}",
+   "calls": [
+    {
+     "name": "Det_ReportError",
+     "line": 101,
+     "args": [
+      "DIAG_MODULE_ID",
+      "0u",
+      "0x01u",
+      "DIAG_E_UNINIT"
+     ]
+    },
+    {
+     "name": "Diag_CheckSensorRange",
+     "line": 106,
+     "args": [
+      "ch"
+     ]
+    },
+    {
+     "name": "Diag_CheckMisfire",
+     "line": 109,
+     "args": []
+    },
+    {
+     "name": "Diag_CheckDpf",
+     "line": 111,
+     "args": []
+    },
+    {
+     "name": "Diag_CheckEgr",
+     "line": 112,
+     "args": []
+    },
+    {
+     "name": "DiagQueue_Pop",
+     "line": 114,
+     "args": [
+      "&Diag_EventQueue",
+      "&e"
+     ]
+    },
+    {
+     "name": "Dem_SetEventStatus",
+     "line": 116,
+     "args": [
+      "e.eventId",
+      "e.status"
+     ]
+    }
+   ],
+   "indirect_calls": [],
+   "complexity": 4,
+   "max_loop_depth": 1,
+   "returns": 1,
+   "strings": [],
+   "types_used": [
+    "DiagQueue_EntryType",
+    "uint8"
+   ],
+   "body_hash": "c4eab1890a2d",
+   "token_count": 96,
+   "globals_read": [
+    "Diag_State"
+   ],
+   "globals_written": [],
+   "globals_rw": [],
+   "globals_addr": [
+    "Diag_EventQueue"
+   ],
+   "global_access_lines": {
+    "Diag_State": [
+     99
+    ]
+   },
+   "macros_used": [
+    "DIAG_E_UNINIT",
+    "DIAG_MAX_SENSOR",
+    "DIAG_MODULE_ID",
+    "DIAG_STATE_RUN",
+    "ENGINE_GASOLINE",
+    "ENGINE_TYPE",
+    "E_OK"
+   ],
+   "enum_consts_used": [],
+   "critical_sections": [],
+   "lock_warnings": [],
+   "lock_calls": [],
+   "guards": [
+    {
+     "kinds": [
+      "エラー報告",
+      "早期リターン(入口ガード)",
+      "状態チェック"
+     ],
+     "condition": "(Diag_State != DIAG_STATE_RUN)",
+     "line": 99,
+     "action": "return",
+     "params": [],
+     "globals": [
+      "Diag_State"
+     ],
+     "error_calls": [
+      "Det_ReportError"
+     ]
+    }
+   ],
+   "queue_ops": [
+    {
+     "name": "DiagQueue_Pop",
+     "line": 114,
+     "args": [
+      "&Diag_EventQueue",
+      "&e"
+     ]
+    }
+   ],
+   "diag_calls": [
+    {
+     "kind": "Det(開発エラー)",
+     "api": "Det_ReportError",
+     "id": "DIAG_MODULE_ID",
+     "line": 101
+    },
+    {
+     "kind": "Dem(イベント/DTC)",
+     "api": "Dem_SetEventStatus",
+     "id": "e.eventId",
+     "line": 116
+    }
+   ],
+   "is_queue_func": false,
+   "id": "Diag_MainFunction",
+   "callees": [
+    "DiagQueue_Pop",
+    "Diag_CheckDpf",
+    "Diag_CheckEgr",
+    "Diag_CheckMisfire",
+    "Diag_CheckSensorRange"
+   ],
+   "callers": [],
+   "external_calls": [
+    "Dem_SetEventStatus",
+    "Det_ReportError"
+   ],
+   "fan_in": 0,
+   "fan_out": 5,
+   "recursive": false,
+   "context": "TASK/周期",
+   "unused": false,
+   "reached_from_isr": [],
+   "always_called_in_cs": false,
+   "called_in_cs_by": [],
+   "feature": "F01"
+  },
+  "Diag_GetErrorCount": {
+   "name": "Diag_GetErrorCount",
+   "file": "DiagMonitor.c",
+   "line": 120,
+   "end_line": 123,
+   "loc": 4,
+   "signature": "FUNC(uint32, DIAG_CODE) Diag_GetErrorCount(void)",
+   "return_type": "uint32",
+   "params": [
+    {
+     "name": null,
+     "decl": "void"
+    }
+   ],
+   "static": false,
+   "inline": false,
+   "comment": "",
+   "cond": [],
+   "source": "FUNC(uint32, DIAG_CODE) Diag_GetErrorCount(void)\n{\n    return Diag_ErrorCounter;\n}",
+   "calls": [],
+   "indirect_calls": [],
+   "complexity": 1,
+   "max_loop_depth": 0,
+   "returns": 1,
+   "strings": [],
+   "types_used": [],
+   "body_hash": "288d0c3fd3bf",
+   "token_count": 5,
+   "globals_read": [
+    "Diag_ErrorCounter"
+   ],
+   "globals_written": [],
+   "globals_rw": [],
+   "globals_addr": [],
+   "global_access_lines": {
+    "Diag_ErrorCounter": [
+     122
+    ]
+   },
+   "macros_used": [],
+   "enum_consts_used": [],
+   "critical_sections": [],
+   "lock_warnings": [],
+   "lock_calls": [],
+   "guards": [],
+   "queue_ops": [],
+   "diag_calls": [],
+   "is_queue_func": false,
+   "id": "Diag_GetErrorCount",
+   "callees": [],
+   "callers": [],
+   "external_calls": [],
+   "fan_in": 0,
+   "fan_out": 0,
+   "recursive": false,
+   "context": "",
+   "unused": false,
+   "reached_from_isr": [],
+   "always_called_in_cs": false,
+   "called_in_cs_by": [],
+   "feature": "F01"
+  },
+  "DiagQueue_Push": {
+   "name": "DiagQueue_Push",
+   "file": "DiagQueue.c",
+   "line": 8,
+   "end_line": 27,
+   "loc": 20,
+   "signature": "FUNC(Std_ReturnType, DIAG_CODE) DiagQueue_Push(P2VAR(DiagQueue_Type, AUTOMATIC, DIAG_VAR) q, uint16 eventId, uint8 status)",
+   "return_type": "Std_ReturnType",
+   "params": [
+    {
+     "name": "q",
+     "decl": "DiagQueue_Type * q"
+    },
+    {
+     "name": "eventId",
+     "decl": "uint16 eventId"
+    },
+    {
+     "name": "status",
+     "decl": "uint8 status"
+    }
+   ],
+   "static": false,
+   "inline": false,
+   "comment": "キューにイベントを投入する（ISRからも呼ばれる）",
+   "cond": [],
+   "source": "FUNC(Std_ReturnType, DIAG_CODE) DiagQueue_Push(P2VAR(DiagQueue_Type, AUTOMATIC, DIAG_VAR) q, uint16 eventId, uint8 status)\n{\n    Std_ReturnType ret = E_NOT_OK;\n    if (q == NULL_PTR)\n    {\n        Det_ReportError(DIAG_MODULE_ID, 0u, 0x10u, DIAG_E_PARAM_POINTER);\n        return E_NOT_OK;\n    }\n    GetSpinlock(DIAG_QUEUE_SPINLOCK);\n    if (q->count < DIAG_DTC_QUEUE_SIZE)\n    {\n        q->buf[q->head].eventId = eventId;\n        q->buf[q->head].status = status;\n        q->head = (uint8)((q->head + 1u) % DIAG_DTC_QUEUE_SIZE);\n        q->count++;\n        ret = E_OK;\n    }\n    ReleaseSpinlock(DIAG_QUEUE_SPINLOCK);\n    return ret;\n}",
+   "calls": [
+    {
+     "name": "Det_ReportError",
+     "line": 13,
+     "args": [
+      "DIAG_MODULE_ID",
+      "0u",
+      "0x10u",
+      "DIAG_E_PARAM_POINTER"
+     ]
+    },
+    {
+     "name": "GetSpinlock",
+     "line": 16,
+     "args": [
+      "DIAG_QUEUE_SPINLOCK"
+     ]
+    },
+    {
+     "name": "ReleaseSpinlock",
+     "line": 25,
+     "args": [
+      "DIAG_QUEUE_SPINLOCK"
+     ]
+    }
+   ],
+   "indirect_calls": [],
+   "complexity": 3,
+   "max_loop_depth": 0,
+   "returns": 2,
+   "strings": [],
+   "types_used": [
+    "Std_ReturnType"
+   ],
+   "body_hash": "a947b156ac2f",
+   "token_count": 106,
+   "globals_read": [],
+   "globals_written": [],
+   "globals_rw": [],
+   "globals_addr": [],
+   "global_access_lines": {},
+   "macros_used": [
+    "DIAG_DTC_QUEUE_SIZE",
+    "DIAG_E_PARAM_POINTER",
+    "DIAG_MODULE_ID",
+    "E_NOT_OK",
+    "E_OK",
+    "NULL_PTR"
+   ],
+   "enum_consts_used": [],
+   "critical_sections": [
+    {
+     "kind": "SpinLock",
+     "resource": "DIAG_QUEUE_SPINLOCK",
+     "enter_api": "GetSpinlock",
+     "start": 16,
+     "end": 25,
+     "globals_read": [],
+     "globals_written": [],
+     "calls": [],
+     "nested_in": [],
+     "exit_api": "ReleaseSpinlock"
+    }
+   ],
+   "lock_warnings": [],
+   "lock_calls": [
+    {
+     "api": "GetSpinlock",
+     "action": "enter",
+     "kind": "SpinLock",
+     "resource": "DIAG_QUEUE_SPINLOCK",
+     "line": 16
+    },
+    {
+     "api": "ReleaseSpinlock",
+     "action": "exit",
+     "kind": "SpinLock",
+     "resource": "DIAG_QUEUE_SPINLOCK",
+     "line": 25
+    }
+   ],
+   "guards": [
+    {
+     "kinds": [
+      "NULLチェック",
+      "エラー報告",
+      "早期リターン(入口ガード)"
+     ],
+     "condition": "(q == NULL_PTR)",
+     "line": 11,
+     "action": "return",
+     "params": [
+      "q"
+     ],
+     "globals": [],
+     "error_calls": [
+      "Det_ReportError"
+     ]
+    }
+   ],
+   "queue_ops": [],
+   "diag_calls": [
+    {
+     "kind": "Det(開発エラー)",
+     "api": "Det_ReportError",
+     "id": "DIAG_MODULE_ID",
+     "line": 13
+    }
+   ],
+   "is_queue_func": true,
+   "id": "DiagQueue_Push",
+   "callees": [],
+   "callers": [
+    "Diag_AdcIsr"
+   ],
+   "external_calls": [
+    "Det_ReportError",
+    "GetSpinlock",
+    "ReleaseSpinlock"
+   ],
+   "fan_in": 1,
+   "fan_out": 0,
+   "recursive": false,
+   "context": "",
+   "unused": false,
+   "reached_from_isr": [
+    "Diag_AdcIsr"
+   ],
+   "always_called_in_cs": false,
+   "called_in_cs_by": [],
+   "feature": "F02"
+  },
+  "DiagQueue_Pop": {
+   "name": "DiagQueue_Pop",
+   "file": "DiagQueue.c",
+   "line": 30,
+   "end_line": 47,
+   "loc": 18,
+   "signature": "FUNC(Std_ReturnType, DIAG_CODE) DiagQueue_Pop(P2VAR(DiagQueue_Type, AUTOMATIC, DIAG_VAR) q, P2VAR(DiagQueue_EntryType, AUTOMATIC, DIAG_VAR) out)",
+   "return_type": "Std_ReturnType",
+   "params": [
+    {
+     "name": "q",
+     "decl": "DiagQueue_Type * q"
+    },
+    {
+     "name": "out",
+     "decl": "DiagQueue_EntryType * out"
+    }
+   ],
+   "static": false,
+   "inline": false,
+   "comment": " キューから取り出す",
+   "cond": [],
+   "source": "FUNC(Std_ReturnType, DIAG_CODE) DiagQueue_Pop(P2VAR(DiagQueue_Type, AUTOMATIC, DIAG_VAR) q, P2VAR(DiagQueue_EntryType, AUTOMATIC, DIAG_VAR) out)\n{\n    if ((q == NULL_PTR) || (out == NULL_PTR))\n    {\n        return E_NOT_OK;\n    }\n    GetSpinlock(DIAG_QUEUE_SPINLOCK);\n    if (q->count == 0u)\n    {\n        ReleaseSpinlock(DIAG_QUEUE_SPINLOCK);\n        return E_NOT_OK;\n    }\n    *out = q->buf[q->tail];\n    q->tail = (uint8)((q->tail + 1u) % DIAG_DTC_QUEUE_SIZE);\n    q->count--;\n    ReleaseSpinlock(DIAG_QUEUE_SPINLOCK);\n    return E_OK;\n}",
+   "calls": [
+    {
+     "name": "GetSpinlock",
+     "line": 36,
+     "args": [
+      "DIAG_QUEUE_SPINLOCK"
+     ]
+    },
+    {
+     "name": "ReleaseSpinlock",
+     "line": 39,
+     "args": [
+      "DIAG_QUEUE_SPINLOCK"
+     ]
+    },
+    {
+     "name": "ReleaseSpinlock",
+     "line": 45,
+     "args": [
+      "DIAG_QUEUE_SPINLOCK"
+     ]
+    }
+   ],
+   "indirect_calls": [],
+   "complexity": 4,
+   "max_loop_depth": 0,
+   "returns": 3,
+   "strings": [],
+   "types_used": [],
+   "body_hash": "f1646d5ce3d5",
+   "token_count": 88,
+   "globals_read": [],
+   "globals_written": [],
+   "globals_rw": [],
+   "globals_addr": [],
+   "global_access_lines": {},
+   "macros_used": [
+    "DIAG_DTC_QUEUE_SIZE",
+    "E_NOT_OK",
+    "E_OK",
+    "NULL_PTR"
+   ],
+   "enum_consts_used": [],
+   "critical_sections": [
+    {
+     "kind": "SpinLock",
+     "resource": "DIAG_QUEUE_SPINLOCK",
+     "enter_api": "GetSpinlock",
+     "start": 36,
+     "end": 45,
+     "globals_read": [],
+     "globals_written": [],
+     "calls": [],
+     "nested_in": [],
+     "early_exits": [
+      39
+     ],
+     "exit_api": "ReleaseSpinlock"
+    }
+   ],
+   "lock_warnings": [],
+   "lock_calls": [
+    {
+     "api": "GetSpinlock",
+     "action": "enter",
+     "kind": "SpinLock",
+     "resource": "DIAG_QUEUE_SPINLOCK",
+     "line": 36
+    },
+    {
+     "api": "ReleaseSpinlock",
+     "action": "exit",
+     "kind": "SpinLock",
+     "resource": "DIAG_QUEUE_SPINLOCK",
+     "line": 39
+    },
+    {
+     "api": "ReleaseSpinlock",
+     "action": "exit",
+     "kind": "SpinLock",
+     "resource": "DIAG_QUEUE_SPINLOCK",
+     "line": 45
+    }
+   ],
+   "guards": [
+    {
+     "kinds": [
+      "NULLチェック",
+      "早期リターン(入口ガード)"
+     ],
+     "condition": "((q == NULL_PTR) || (out == NULL_PTR))",
+     "line": 32,
+     "action": "return",
+     "params": [
+      "out",
+      "q"
+     ],
+     "globals": [],
+     "error_calls": []
+    },
+    {
+     "kinds": [
+      "早期リターン(入口ガード)"
+     ],
+     "condition": "(q->count == 0u)",
+     "line": 37,
+     "action": "return",
+     "params": [
+      "q"
+     ],
+     "globals": [],
+     "error_calls": []
+    }
+   ],
+   "queue_ops": [],
+   "diag_calls": [],
+   "is_queue_func": true,
+   "id": "DiagQueue_Pop",
+   "callees": [],
+   "callers": [
+    "Diag_MainFunction"
+   ],
+   "external_calls": [
+    "GetSpinlock",
+    "ReleaseSpinlock"
+   ],
+   "fan_in": 1,
+   "fan_out": 0,
+   "recursive": false,
+   "context": "",
+   "unused": false,
+   "reached_from_isr": [],
+   "always_called_in_cs": false,
+   "called_in_cs_by": [],
+   "feature": "F02"
+  },
+  "DiagQueue_GetCount": {
+   "name": "DiagQueue_GetCount",
+   "file": "DiagQueue.c",
+   "line": 49,
+   "end_line": 52,
+   "loc": 4,
+   "signature": "FUNC(uint8, DIAG_CODE) DiagQueue_GetCount(P2CONST(DiagQueue_Type, AUTOMATIC, DIAG_VAR) q)",
+   "return_type": "uint8",
+   "params": [
+    {
+     "name": "q",
+     "decl": "const DiagQueue_Type * q"
+    }
+   ],
+   "static": false,
+   "inline": false,
+   "comment": "",
+   "cond": [],
+   "source": "FUNC(uint8, DIAG_CODE) DiagQueue_GetCount(P2CONST(DiagQueue_Type, AUTOMATIC, DIAG_VAR) q)\n{\n    return q->count;   /* 排他なし・NULLチェックなし */\n}",
+   "calls": [],
+   "indirect_calls": [],
+   "complexity": 1,
+   "max_loop_depth": 0,
+   "returns": 1,
+   "strings": [],
+   "types_used": [],
+   "body_hash": "ea17d8871026",
+   "token_count": 7,
+   "globals_read": [],
+   "globals_written": [],
+   "globals_rw": [],
+   "globals_addr": [],
+   "global_access_lines": {},
+   "macros_used": [],
+   "enum_consts_used": [],
+   "critical_sections": [],
+   "lock_warnings": [],
+   "lock_calls": [],
+   "guards": [],
+   "queue_ops": [],
+   "diag_calls": [],
+   "is_queue_func": true,
+   "id": "DiagQueue_GetCount",
+   "callees": [],
+   "callers": [],
+   "external_calls": [],
+   "fan_in": 0,
+   "fan_out": 0,
+   "recursive": false,
+   "context": "",
+   "unused": false,
+   "reached_from_isr": [],
+   "always_called_in_cs": false,
+   "called_in_cs_by": [],
+   "feature": "F02"
+  },
+  "Egr_Update": {
+   "name": "Egr_Update",
+   "file": "EgrCtrl.c",
+   "line": 5,
+   "end_line": 12,
+   "loc": 8,
+   "signature": "FUNC(void, EGR_CODE) Egr_Update(uint8 pos)",
+   "return_type": "void",
+   "params": [
+    {
+     "name": "pos",
+     "decl": "uint8 pos"
+    }
+   ],
+   "static": false,
+   "inline": false,
+   "comment": "",
+   "cond": [],
+   "source": "FUNC(void, EGR_CODE) Egr_Update(uint8 pos)\n{\n    GetSpinlock(DIAG_QUEUE_SPINLOCK);\n    GetSpinlock(EGR_SPINLOCK);     /* Diag_CheckEgr と逆順 → デッドロック候補 */\n    Egr_Position = pos;\n    ReleaseSpinlock(EGR_SPINLOCK);\n    ReleaseSpinlock(DIAG_QUEUE_SPINLOCK);\n}",
+   "calls": [
+    {
+     "name": "GetSpinlock",
+     "line": 7,
+     "args": [
+      "DIAG_QUEUE_SPINLOCK"
+     ]
+    },
+    {
+     "name": "GetSpinlock",
+     "line": 8,
+     "args": [
+      "EGR_SPINLOCK"
+     ]
+    },
+    {
+     "name": "ReleaseSpinlock",
+     "line": 10,
+     "args": [
+      "EGR_SPINLOCK"
+     ]
+    },
+    {
+     "name": "ReleaseSpinlock",
+     "line": 11,
+     "args": [
+      "DIAG_QUEUE_SPINLOCK"
+     ]
+    }
+   ],
+   "indirect_calls": [],
+   "complexity": 1,
+   "max_loop_depth": 0,
+   "returns": 0,
+   "strings": [],
+   "types_used": [],
+   "body_hash": "6970188a9921",
+   "token_count": 26,
+   "globals_read": [],
+   "globals_written": [
+    "Egr_Position"
+   ],
+   "globals_rw": [],
+   "globals_addr": [],
+   "global_access_lines": {
+    "Egr_Position": [
+     9
+    ]
+   },
+   "macros_used": [],
+   "enum_consts_used": [],
+   "critical_sections": [
+    {
+     "kind": "SpinLock",
+     "resource": "DIAG_QUEUE_SPINLOCK",
+     "enter_api": "GetSpinlock",
+     "start": 7,
+     "end": 11,
+     "globals_read": [],
+     "globals_written": [
+      "Egr_Position"
+     ],
+     "calls": [],
+     "nested_in": [],
+     "exit_api": "ReleaseSpinlock"
+    },
+    {
+     "kind": "SpinLock",
+     "resource": "EGR_SPINLOCK",
+     "enter_api": "GetSpinlock",
+     "start": 8,
+     "end": 10,
+     "globals_read": [],
+     "globals_written": [
+      "Egr_Position"
+     ],
+     "calls": [],
+     "nested_in": [
+      "SpinLock:DIAG_QUEUE_SPINLOCK"
+     ],
+     "exit_api": "ReleaseSpinlock"
+    }
+   ],
+   "lock_warnings": [],
+   "lock_calls": [
+    {
+     "api": "GetSpinlock",
+     "action": "enter",
+     "kind": "SpinLock",
+     "resource": "DIAG_QUEUE_SPINLOCK",
+     "line": 7
+    },
+    {
+     "api": "GetSpinlock",
+     "action": "enter",
+     "kind": "SpinLock",
+     "resource": "EGR_SPINLOCK",
+     "line": 8
+    },
+    {
+     "api": "ReleaseSpinlock",
+     "action": "exit",
+     "kind": "SpinLock",
+     "resource": "EGR_SPINLOCK",
+     "line": 10
+    },
+    {
+     "api": "ReleaseSpinlock",
+     "action": "exit",
+     "kind": "SpinLock",
+     "resource": "DIAG_QUEUE_SPINLOCK",
+     "line": 11
+    }
+   ],
+   "guards": [],
+   "queue_ops": [],
+   "diag_calls": [],
+   "is_queue_func": false,
+   "id": "Egr_Update",
+   "callees": [],
+   "callers": [],
+   "external_calls": [
+    "GetSpinlock",
+    "ReleaseSpinlock"
+   ],
+   "fan_in": 0,
+   "fan_out": 0,
+   "recursive": false,
+   "context": "",
+   "unused": false,
+   "reached_from_isr": [],
+   "always_called_in_cs": false,
+   "called_in_cs_by": [],
+   "feature": "F03"
+  },
+  "Egr_IsStuck": {
+   "name": "Egr_IsStuck",
+   "file": "EgrCtrl.c",
+   "line": 14,
+   "end_line": 17,
+   "loc": 4,
+   "signature": "FUNC(boolean, EGR_CODE) Egr_IsStuck(void)",
+   "return_type": "boolean",
+   "params": [
+    {
+     "name": null,
+     "decl": "void"
+    }
+   ],
+   "static": false,
+   "inline": false,
+   "comment": "",
+   "cond": [],
+   "source": "FUNC(boolean, EGR_CODE) Egr_IsStuck(void)\n{\n    return (Egr_Position == 0xFFu) ? TRUE : FALSE;\n}",
+   "calls": [],
+   "indirect_calls": [],
+   "complexity": 2,
+   "max_loop_depth": 0,
+   "returns": 1,
+   "strings": [],
+   "types_used": [],
+   "body_hash": "4c927e82a429",
+   "token_count": 13,
+   "globals_read": [
+    "Egr_Position"
+   ],
+   "globals_written": [],
+   "globals_rw": [],
+   "globals_addr": [],
+   "global_access_lines": {
+    "Egr_Position": [
+     16
+    ]
+   },
+   "macros_used": [],
+   "enum_consts_used": [],
+   "critical_sections": [],
+   "lock_warnings": [],
+   "lock_calls": [],
+   "guards": [],
+   "queue_ops": [],
+   "diag_calls": [],
+   "is_queue_func": false,
+   "id": "Egr_IsStuck",
+   "callees": [],
+   "callers": [
+    "Diag_CheckEgr"
+   ],
+   "external_calls": [],
+   "fan_in": 1,
+   "fan_out": 0,
+   "recursive": false,
+   "context": "",
+   "unused": false,
+   "reached_from_isr": [],
+   "always_called_in_cs": true,
+   "called_in_cs_by": [
+    "Diag_CheckEgr [SpinLock:DIAG_QUEUE_SPINLOCK]",
+    "Diag_CheckEgr [SpinLock:EGR_SPINLOCK]"
+   ],
+   "feature": "F03"
+  }
+ },
+ "globals": {
+  "Diag_EventQueue": {
+   "name": "Diag_EventQueue",
+   "type": "DiagQueue_Type",
+   "line": 7,
+   "static": true,
+   "extern": false,
+   "const": false,
+   "volatile": false,
+   "array": false,
+   "decl": "static DiagQueue_Type Diag_EventQueue;",
+   "init": "",
+   "cond": [],
+   "file": "DiagMonitor.c",
+   "readers": [],
+   "writers": [
+    "Diag_Init"
+   ],
+   "features": [
+    "F01"
+   ]
+  },
+  "Diag_SensorRaw": {
+   "name": "Diag_SensorRaw",
+   "type": "uint16",
+   "line": 8,
+   "static": true,
+   "extern": false,
+   "const": false,
+   "volatile": true,
+   "array": true,
+   "decl": "static volatile uint16 Diag_SensorRaw[DIAG_MAX_SENSOR];",
+   "init": "",
+   "cond": [],
+   "file": "DiagMonitor.c",
+   "readers": [
+    "Diag_CheckSensorRange"
+   ],
+   "writers": [
+    "Diag_AdcIsr",
+    "Diag_Init"
+   ],
+   "features": [
+    "F01"
+   ]
+  },
+  "Diag_State": {
+   "name": "Diag_State",
+   "type": "uint8",
+   "line": 9,
+   "static": true,
+   "extern": false,
+   "const": false,
+   "volatile": false,
+   "array": false,
+   "decl": "static uint8 Diag_State = 0u;",
+   "init": "0u",
+   "cond": [],
+   "file": "DiagMonitor.c",
+   "readers": [
+    "Diag_MainFunction"
+   ],
+   "writers": [
+    "Diag_Init"
+   ],
+   "features": [
+    "F01"
+   ]
+  },
+  "Diag_ErrorCounter": {
+   "name": "Diag_ErrorCounter",
+   "type": "uint32",
+   "line": 10,
+   "static": true,
+   "extern": false,
+   "const": false,
+   "volatile": false,
+   "array": false,
+   "decl": "static uint32 Diag_ErrorCounter;",
+   "init": "",
+   "cond": [],
+   "file": "DiagMonitor.c",
+   "readers": [
+    "Diag_GetErrorCount"
+   ],
+   "writers": [
+    "Diag_AdcIsr",
+    "Diag_CheckSensorRange"
+   ],
+   "features": [
+    "F01"
+   ]
+  },
+  "Diag_DpfPressure": {
+   "name": "Diag_DpfPressure",
+   "type": "uint16",
+   "line": 12,
+   "static": true,
+   "extern": false,
+   "const": false,
+   "volatile": false,
+   "array": false,
+   "decl": "static uint16 Diag_DpfPressure;",
+   "init": "",
+   "cond": [
+    "(ENGINE_TYPE == ENGINE_DIESEL)"
+   ],
+   "file": "DiagMonitor.c",
+   "readers": [
+    "Diag_CheckDpf"
+   ],
+   "writers": [],
+   "features": [
+    "F01"
+   ]
+  },
+  "Egr_Position": {
+   "name": "Egr_Position",
+   "type": "uint8",
+   "line": 3,
+   "static": true,
+   "extern": false,
+   "const": false,
+   "volatile": false,
+   "array": false,
+   "decl": "static uint8 Egr_Position;",
+   "init": "",
+   "cond": [],
+   "file": "EgrCtrl.c",
+   "readers": [
+    "Egr_IsStuck"
+   ],
+   "writers": [
+    "Egr_Update"
+   ],
+   "features": [
+    "F03"
+   ]
+  }
+ },
+ "macros": {
+  "DIAGCFG_H": [
+   {
+    "name": "DIAGCFG_H",
+    "params": null,
+    "value": "",
+    "line": 2,
+    "cond": [
+     "!defined(DIAGCFG_H)"
+    ],
+    "file": "DiagCfg.h"
+   }
+  ],
+  "ENGINE_GASOLINE": [
+   {
+    "name": "ENGINE_GASOLINE",
+    "params": null,
+    "value": "1u",
+    "line": 3,
+    "cond": [
+     "!defined(DIAGCFG_H)"
+    ],
+    "file": "DiagCfg.h"
+   }
+  ],
+  "ENGINE_DIESEL": [
+   {
+    "name": "ENGINE_DIESEL",
+    "params": null,
+    "value": "2u",
+    "line": 4,
+    "cond": [
+     "!defined(DIAGCFG_H)"
+    ],
+    "file": "DiagCfg.h"
+   }
+  ],
+  "ENGINE_TYPE": [
+   {
+    "name": "ENGINE_TYPE",
+    "params": null,
+    "value": "ENGINE_DIESEL",
+    "line": 6,
+    "cond": [
+     "!defined(DIAGCFG_H)",
+     "!defined(ENGINE_TYPE)"
+    ],
+    "file": "DiagCfg.h"
+   }
+  ],
+  "DIAG_DTC_QUEUE_SIZE": [
+   {
+    "name": "DIAG_DTC_QUEUE_SIZE",
+    "params": null,
+    "value": "16u",
+    "line": 8,
+    "cond": [
+     "!defined(DIAGCFG_H)"
+    ],
+    "file": "DiagCfg.h"
+   }
+  ],
+  "DIAG_MAX_SENSOR": [
+   {
+    "name": "DIAG_MAX_SENSOR",
+    "params": null,
+    "value": "8u",
+    "line": 9,
+    "cond": [
+     "!defined(DIAGCFG_H)"
+    ],
+    "file": "DiagCfg.h"
+   }
+  ],
+  "DEM_EVENT_MISFIRE": [
+   {
+    "name": "DEM_EVENT_MISFIRE",
+    "params": null,
+    "value": "10u",
+    "line": 10,
+    "cond": [
+     "!defined(DIAGCFG_H)"
+    ],
+    "file": "DiagCfg.h"
+   }
+  ],
+  "DEM_EVENT_O2_SENSOR": [
+   {
+    "name": "DEM_EVENT_O2_SENSOR",
+    "params": null,
+    "value": "11u",
+    "line": 11,
+    "cond": [
+     "!defined(DIAGCFG_H)"
+    ],
+    "file": "DiagCfg.h"
+   }
+  ],
+  "DEM_EVENT_DPF_CLOGGED": [
+   {
+    "name": "DEM_EVENT_DPF_CLOGGED",
+    "params": null,
+    "value": "20u",
+    "line": 12,
+    "cond": [
+     "!defined(DIAGCFG_H)"
+    ],
+    "file": "DiagCfg.h"
+   }
+  ],
+  "DEM_EVENT_EGR_STUCK": [
+   {
+    "name": "DEM_EVENT_EGR_STUCK",
+    "params": null,
+    "value": "21u",
+    "line": 13,
+    "cond": [
+     "!defined(DIAGCFG_H)"
+    ],
+    "file": "DiagCfg.h"
+   }
+  ],
+  "DEM_EVENT_SENSOR_RANGE": [
+   {
+    "name": "DEM_EVENT_SENSOR_RANGE",
+    "params": null,
+    "value": "30u",
+    "line": 14,
+    "cond": [
+     "!defined(DIAGCFG_H)"
+    ],
+    "file": "DiagCfg.h"
+   }
+  ],
+  "DIAG_MODULE_ID": [
+   {
+    "name": "DIAG_MODULE_ID",
+    "params": null,
+    "value": "0x80u",
+    "line": 15,
+    "cond": [
+     "!defined(DIAGCFG_H)"
+    ],
+    "file": "DiagCfg.h"
+   }
+  ],
+  "DIAG_E_PARAM_POINTER": [
+   {
+    "name": "DIAG_E_PARAM_POINTER",
+    "params": null,
+    "value": "0x01u",
+    "line": 16,
+    "cond": [
+     "!defined(DIAGCFG_H)"
+    ],
+    "file": "DiagCfg.h"
+   }
+  ],
+  "DIAG_E_UNINIT": [
+   {
+    "name": "DIAG_E_UNINIT",
+    "params": null,
+    "value": "0x02u",
+    "line": 17,
+    "cond": [
+     "!defined(DIAGCFG_H)"
+    ],
+    "file": "DiagCfg.h"
+   }
+  ],
+  "DIAG_STATE_UNINIT": [
+   {
+    "name": "DIAG_STATE_UNINIT",
+    "params": null,
+    "value": "0u",
+    "line": 15,
+    "cond": [],
+    "file": "DiagMonitor.c"
+   }
+  ],
+  "DIAG_STATE_RUN": [
+   {
+    "name": "DIAG_STATE_RUN",
+    "params": null,
+    "value": "1u",
+    "line": 16,
+    "cond": [],
+    "file": "DiagMonitor.c"
+   }
+  ],
+  "DIAGQUEUE_H": [
+   {
+    "name": "DIAGQUEUE_H",
+    "params": null,
+    "value": "",
+    "line": 2,
+    "cond": [
+     "!defined(DIAGQUEUE_H)"
+    ],
+    "file": "DiagQueue.h"
+   }
+  ],
+  "STD_TYPES_H": [
+   {
+    "name": "STD_TYPES_H",
+    "params": null,
+    "value": "",
+    "line": 2,
+    "cond": [
+     "!defined(STD_TYPES_H)"
+    ],
+    "file": "Std_Types.h"
+   }
+  ],
+  "E_OK": [
+   {
+    "name": "E_OK",
+    "params": null,
+    "value": "((Std_ReturnType)0u)",
+    "line": 8,
+    "cond": [
+     "!defined(STD_TYPES_H)"
+    ],
+    "file": "Std_Types.h"
+   }
+  ],
+  "E_NOT_OK": [
+   {
+    "name": "E_NOT_OK",
+    "params": null,
+    "value": "((Std_ReturnType)1u)",
+    "line": 9,
+    "cond": [
+     "!defined(STD_TYPES_H)"
+    ],
+    "file": "Std_Types.h"
+   }
+  ],
+  "TRUE": [
+   {
+    "name": "TRUE",
+    "params": null,
+    "value": "1u",
+    "line": 10,
+    "cond": [
+     "!defined(STD_TYPES_H)"
+    ],
+    "file": "Std_Types.h"
+   }
+  ],
+  "FALSE": [
+   {
+    "name": "FALSE",
+    "params": null,
+    "value": "0u",
+    "line": 11,
+    "cond": [
+     "!defined(STD_TYPES_H)"
+    ],
+    "file": "Std_Types.h"
+   }
+  ],
+  "NULL_PTR": [
+   {
+    "name": "NULL_PTR",
+    "params": null,
+    "value": "((void *)0)",
+    "line": 12,
+    "cond": [
+     "!defined(STD_TYPES_H)"
+    ],
+    "file": "Std_Types.h"
+   }
+  ],
+  "rettype": [
+   {
+    "name": "rettype",
+    "params": null,
+    "value": "rettype",
+    "line": 13,
+    "cond": [
+     "!defined(STD_TYPES_H)"
+    ],
+    "file": "Std_Types.h"
+   }
+  ],
+  "ptrtype": [
+   {
+    "name": "ptrtype",
+    "params": null,
+    "value": "* ptrtype *",
+    "line": 14,
+    "cond": [
+     "!defined(STD_TYPES_H)"
+    ],
+    "file": "Std_Types.h"
+   }
+  ],
+  "const": [
+   {
+    "name": "const",
+    "params": null,
+    "value": "ptrtype * const ptrtype *",
+    "line": 15,
+    "cond": [
+     "!defined(STD_TYPES_H)"
+    ],
+    "file": "Std_Types.h"
+   }
+  ],
+  "type": [
+   {
+    "name": "type",
+    "params": null,
+    "value": "type",
+    "line": 16,
+    "cond": [
+     "!defined(STD_TYPES_H)"
+    ],
+    "file": "Std_Types.h"
+   }
+  ],
+  "static": [
+   {
+    "name": "static",
+    "params": null,
+    "value": "static",
+    "line": 17,
+    "cond": [
+     "!defined(STD_TYPES_H)"
+    ],
+    "file": "Std_Types.h"
+   }
+  ]
+ },
+ "structs": [
+  {
+   "name": "DiagQueue_EntryType",
+   "kind": "struct",
+   "file": "DiagQueue.h",
+   "line": 5,
+   "fields": [
+    {
+     "name": "eventId",
+     "type": "uint16"
+    },
+    {
+     "name": "status",
+     "type": "uint8"
+    }
+   ],
+   "used_by": [
+    "Diag_MainFunction"
+   ],
+   "is_queue_like": false
+  },
+  {
+   "name": "DiagQueue_Type",
+   "kind": "struct",
+   "file": "DiagQueue.h",
+   "line": 10,
+   "fields": [
+    {
+     "name": "buf",
+     "type": "DiagQueue_EntryType[]"
+    },
+    {
+     "name": "head",
+     "type": "uint8"
+    },
+    {
+     "name": "tail",
+     "type": "uint8"
+    },
+    {
+     "name": "count",
+     "type": "uint8"
+    }
+   ],
+   "used_by": [],
+   "is_queue_like": true
+  }
+ ],
+ "enums": [],
+ "typedefs": [
+  {
+   "name": "DiagQueue_EntryType",
+   "type": "struct { uint16 eventId; uint8 status; }",
+   "line": 5,
+   "is_func_ptr": false,
+   "file": "DiagQueue.h"
+  },
+  {
+   "name": "DiagQueue_Type",
+   "type": "struct { DiagQueue_EntryType buf[DIAG_DTC_QUEUE_SIZE]; uint…",
+   "line": 10,
+   "is_func_ptr": false,
+   "file": "DiagQueue.h"
+  },
+  {
+   "name": "uint8",
+   "type": "unsigned char",
+   "line": 3,
+   "is_func_ptr": false,
+   "file": "Std_Types.h"
+  },
+  {
+   "name": "uint16",
+   "type": "unsigned short",
+   "line": 4,
+   "is_func_ptr": false,
+   "file": "Std_Types.h"
+  },
+  {
+   "name": "uint32",
+   "type": "unsigned long",
+   "line": 5,
+   "is_func_ptr": false,
+   "file": "Std_Types.h"
+  },
+  {
+   "name": "Std_ReturnType",
+   "type": "uint8",
+   "line": 6,
+   "is_func_ptr": false,
+   "file": "Std_Types.h"
+  },
+  {
+   "name": "boolean",
+   "type": "uint8",
+   "line": 7,
+   "is_func_ptr": false,
+   "file": "Std_Types.h"
+  }
+ ],
+ "prototypes": {
+  "DiagQueue_Push": [
+   {
+    "name": "DiagQueue_Push",
+    "line": 17,
+    "signature": "extern Std_ReturnType DiagQueue_Push(DiagQueue_Type * q, uint16 eventId, uint8 status);",
+    "static": false,
+    "file": "DiagQueue.h"
+   }
+  ],
+  "DiagQueue_Pop": [
+   {
+    "name": "DiagQueue_Pop",
+    "line": 18,
+    "signature": "extern Std_ReturnType DiagQueue_Pop(DiagQueue_Type * q, DiagQueue_EntryType * out);",
+    "static": false,
+    "file": "DiagQueue.h"
+   }
+  ]
+ },
+ "external_calls": {
+  "ReleaseSpinlock": 7,
+  "Dem_SetEventStatus": 6,
+  "GetSpinlock": 6,
+  "Det_ReportError": 2,
+  "SchM_Enter_Diag_DIAG_EXCLUSIVE_AREA_0": 1,
+  "SchM_Exit_Diag_DIAG_EXCLUSIVE_AREA_0": 1,
+  "Adc_GetChannel": 1,
+  "Adc_ReadResult": 1,
+  "SuspendAllInterrupts": 1,
+  "ResumeAllInterrupts": 1,
+  "Misfire_GetCount": 1,
+  "O2_IsOk": 1,
+  "SchM_Enter_Diag_DIAG_EXCLUSIVE_AREA_1": 1,
+  "Dpf_ReadPressure": 1,
+  "SchM_Exit_Diag_DIAG_EXCLUSIVE_AREA_1": 1
+ },
+ "features": [
+  {
+   "id": "F01",
+   "name": "Diag* (DiagMonitor.c)",
+   "members": [
+    "Diag_Init",
+    "Diag_AdcIsr",
+    "Diag_CheckSensorRange",
+    "Diag_CheckMisfire",
+    "Diag_CheckDpf",
+    "Diag_CheckEgr",
+    "Diag_MainFunction",
+    "Diag_GetErrorCount"
+   ],
+   "size": 8,
+   "files": [
+    "DiagMonitor.c"
+   ],
+   "entry_points": [
+    "Diag_Init",
+    "Diag_AdcIsr",
+    "Diag_MainFunction",
+    "Diag_GetErrorCount"
+   ],
+   "roots": [
+    "Diag_Init",
+    "Diag_AdcIsr",
+    "Diag_MainFunction",
+    "Diag_GetErrorCount"
+   ],
+   "loc": 95,
+   "complexity": 19,
+   "globals_written": [
+    "Diag_SensorRaw",
+    "Diag_ErrorCounter",
+    "Diag_EventQueue",
+    "Diag_State",
+    "Diag_DpfPressure"
+   ],
+   "globals_read_only": [],
+   "used_by_features": {},
+   "depends_on_features": {
+    "F02": 2,
+    "F03": 1
+   },
+   "external_apis": [
+    "Adc_GetChannel",
+    "Adc_ReadResult",
+    "Dem_SetEventStatus",
+    "Det_ReportError",
+    "Dpf_ReadPressure",
+    "GetSpinlock",
+    "Misfire_GetCount",
+    "O2_IsOk",
+    "ReleaseSpinlock",
+    "ResumeAllInterrupts",
+    "SchM_Enter_Diag_DIAG_EXCLUSIVE_AREA_0",
+    "SchM_Enter_Diag_DIAG_EXCLUSIVE_AREA_1",
+    "SchM_Exit_Diag_DIAG_EXCLUSIVE_AREA_0",
+    "SchM_Exit_Diag_DIAG_EXCLUSIVE_AREA_1",
+    "SuspendAllInterrupts"
+   ],
+   "locks": {
+    "ExclusiveArea(SchM):Diag_DIAG_EXCLUSIVE_AREA_0": 1,
+    "割込み禁止:INTERRUPTS": 1,
+    "ExclusiveArea(SchM):Diag_DIAG_EXCLUSIVE_AREA_1": 1,
+    "SpinLock:EGR_SPINLOCK": 1,
+    "SpinLock:DIAG_QUEUE_SPINLOCK": 1
+   },
+   "queue_ops": [
+    "DiagQueue_Pop",
+    "DiagQueue_Push"
+   ],
+   "guards": 3,
+   "lock_warnings": 1,
+   "diag_ids": [
+    "DEM_EVENT_DPF_CLOGGED",
+    "DEM_EVENT_EGR_STUCK",
+    "DEM_EVENT_MISFIRE",
+    "DEM_EVENT_O2_SENSOR",
+    "DEM_EVENT_SENSOR_RANGE",
+    "DIAG_MODULE_ID",
+    "e.eventId"
+   ],
+   "conditions": [
+    "!((ENGINE_TYPE == ENGINE_GASOLINE))",
+    "(ENGINE_TYPE == ENGINE_GASOLINE)"
+   ],
+   "isr": [
+    "Diag_AdcIsr"
+   ],
+   "comments": [
+    " ADC 変換完了割込み",
+    " 10ms 周期メイン関数"
+   ]
+  },
+  {
+   "id": "F02",
+   "name": "DiagQueue* (DiagQueue.c)",
+   "members": [
+    "DiagQueue_Push",
+    "DiagQueue_Pop",
+    "DiagQueue_GetCount"
+   ],
+   "size": 3,
+   "files": [
+    "DiagQueue.c"
+   ],
+   "entry_points": [
+    "DiagQueue_Push",
+    "DiagQueue_Pop",
+    "DiagQueue_GetCount"
+   ],
+   "roots": [
+    "DiagQueue_GetCount"
+   ],
+   "loc": 42,
+   "complexity": 8,
+   "globals_written": [],
+   "globals_read_only": [],
+   "used_by_features": {
+    "F01": 2
+   },
+   "depends_on_features": {},
+   "external_apis": [
+    "Det_ReportError",
+    "GetSpinlock",
+    "ReleaseSpinlock"
+   ],
+   "locks": {
+    "SpinLock:DIAG_QUEUE_SPINLOCK": 2
+   },
+   "queue_ops": [],
+   "guards": 3,
+   "lock_warnings": 0,
+   "diag_ids": [
+    "DIAG_MODULE_ID"
+   ],
+   "conditions": [],
+   "isr": [],
+   "comments": [
+    "キューにイベントを投入する（ISRからも呼ばれる）",
+    " キューから取り出す"
+   ]
+  },
+  {
+   "id": "F03",
+   "name": "Egr* (EgrCtrl.c)",
+   "members": [
+    "Egr_Update",
+    "Egr_IsStuck"
+   ],
+   "size": 2,
+   "files": [
+    "EgrCtrl.c"
+   ],
+   "entry_points": [
+    "Egr_Update",
+    "Egr_IsStuck"
+   ],
+   "roots": [
+    "Egr_Update"
+   ],
+   "loc": 12,
+   "complexity": 3,
+   "globals_written": [
+    "Egr_Position"
+   ],
+   "globals_read_only": [],
+   "used_by_features": {
+    "F01": 1
+   },
+   "depends_on_features": {},
+   "external_apis": [
+    "GetSpinlock",
+    "ReleaseSpinlock"
+   ],
+   "locks": {
+    "SpinLock:DIAG_QUEUE_SPINLOCK": 1,
+    "SpinLock:EGR_SPINLOCK": 1
+   },
+   "queue_ops": [],
+   "guards": 0,
+   "lock_warnings": 0,
+   "diag_ids": [],
+   "conditions": [],
+   "isr": [],
+   "comments": []
+  }
+ ],
+ "concurrency": {
+  "locks": [
+   {
+    "lock": "SpinLock:DIAG_QUEUE_SPINLOCK",
+    "kind": "SpinLock",
+    "resource": "DIAG_QUEUE_SPINLOCK",
+    "functions": [
+     "DiagQueue_Pop",
+     "DiagQueue_Push",
+     "Diag_CheckEgr",
+     "Egr_Update"
+    ],
+    "sections": 4,
+    "globals_written": [
+     "Egr_Position"
+    ],
+    "globals_read": [],
+    "calls": [
+     "Dem_SetEventStatus",
+     "Egr_IsStuck"
+    ],
+    "max_lines": 9,
+    "apis": [
+     "GetSpinlock / ReleaseSpinlock"
+    ]
+   },
+   {
+    "lock": "SpinLock:EGR_SPINLOCK",
+    "kind": "SpinLock",
+    "resource": "EGR_SPINLOCK",
+    "functions": [
+     "Diag_CheckEgr",
+     "Egr_Update"
+    ],
+    "sections": 2,
+    "globals_written": [
+     "Egr_Position"
+    ],
+    "globals_read": [],
+    "calls": [
+     "Dem_SetEventStatus",
+     "Egr_IsStuck"
+    ],
+    "max_lines": 7,
+    "apis": [
+     "GetSpinlock / ReleaseSpinlock"
+    ]
+   },
+   {
+    "lock": "ExclusiveArea(SchM):Diag_DIAG_EXCLUSIVE_AREA_0",
+    "kind": "ExclusiveArea(SchM)",
+    "resource": "Diag_DIAG_EXCLUSIVE_AREA_0",
+    "functions": [
+     "Diag_Init"
+    ],
+    "sections": 1,
+    "globals_written": [
+     "Diag_EventQueue",
+     "Diag_SensorRaw",
+     "Diag_State"
+    ],
+    "globals_read": [],
+    "calls": [],
+    "max_lines": 9,
+    "apis": [
+     "SchM_Enter_Diag_DIAG_EXCLUSIVE_AREA_0 / SchM_Exit_Diag_DIAG_EXCLUSIVE_AREA_0"
+    ]
+   },
+   {
+    "lock": "ExclusiveArea(SchM):Diag_DIAG_EXCLUSIVE_AREA_1",
+    "kind": "ExclusiveArea(SchM)",
+    "resource": "Diag_DIAG_EXCLUSIVE_AREA_1",
+    "functions": [
+     "Diag_CheckDpf"
+    ],
+    "sections": 1,
+    "globals_written": [
+     "Diag_DpfPressure"
+    ],
+    "globals_read": [
+     "Diag_DpfPressure"
+    ],
+    "calls": [
+     "Dem_SetEventStatus",
+     "Dpf_ReadPressure"
+    ],
+    "max_lines": 7,
+    "apis": [
+     "SchM_Enter_Diag_DIAG_EXCLUSIVE_AREA_1 / SchM_Exit_Diag_DIAG_EXCLUSIVE_AREA_1"
+    ]
+   },
+   {
+    "lock": "割込み禁止:INTERRUPTS",
+    "kind": "割込み禁止",
+    "resource": "INTERRUPTS",
+    "functions": [
+     "Diag_CheckSensorRange"
+    ],
+    "sections": 1,
+    "globals_written": [],
+    "globals_read": [
+     "Diag_SensorRaw"
+    ],
+    "calls": [],
+    "max_lines": 2,
+    "apis": [
+     "SuspendAllInterrupts / ResumeAllInterrupts"
+    ]
+   }
+  ],
+  "order_pairs": [
+   {
+    "outer": "SpinLock:EGR_SPINLOCK",
+    "inner": "SpinLock:DIAG_QUEUE_SPINLOCK",
+    "count": 1
+   },
+   {
+    "outer": "SpinLock:DIAG_QUEUE_SPINLOCK",
+    "inner": "SpinLock:EGR_SPINLOCK",
+    "count": 1
+   }
+  ],
+  "warnings": [
+   {
+    "type": "排他区間内での return/goto",
+    "line": 76,
+    "detail": "ExclusiveArea(SchM):Diag_DIAG_EXCLUSIVE_AREA_1",
+    "function": "Diag_CheckDpf",
+    "file": "DiagMonitor.c"
+   },
+   {
+    "type": "ロック取得順序の逆転（デッドロック候補）",
+    "function": "-",
+    "file": "-",
+    "line": 0,
+    "detail": "SpinLock:DIAG_QUEUE_SPINLOCK → SpinLock:EGR_SPINLOCK と SpinLock:EGR_SPINLOCK → SpinLock:DIAG_QUEUE_SPINLOCK の両方の順序が存在"
+   }
+  ],
+  "race_candidates": [
+   {
+    "global": "Diag_ErrorCounter",
+    "severity": "高",
+    "reason": "ISRと他の関数で共有され排他なし",
+    "locks": [],
+    "protected_in": [],
+    "unprotected_write": [
+     "Diag_AdcIsr",
+     "Diag_CheckSensorRange"
+    ],
+    "unprotected_read": [
+     "Diag_GetErrorCount"
+    ],
+    "isr": [
+     "Diag_AdcIsr"
+    ],
+    "volatile": false
+   },
+   {
+    "global": "Diag_SensorRaw",
+    "severity": "高",
+    "reason": "排他区間内と区間外の両方でアクセス",
+    "locks": [
+     "ExclusiveArea(SchM):Diag_DIAG_EXCLUSIVE_AREA_0",
+     "割込み禁止:INTERRUPTS"
+    ],
+    "protected_in": [
+     "Diag_CheckSensorRange",
+     "Diag_Init"
+    ],
+    "unprotected_write": [
+     "Diag_AdcIsr"
+    ],
+    "unprotected_read": [],
+    "isr": [
+     "Diag_AdcIsr"
+    ],
+    "volatile": true
+   },
+   {
+    "global": "Diag_State",
+    "severity": "低",
+    "reason": "排他区間内と区間外の両方でアクセス",
+    "locks": [
+     "ExclusiveArea(SchM):Diag_DIAG_EXCLUSIVE_AREA_0"
+    ],
+    "protected_in": [
+     "Diag_Init"
+    ],
+    "unprotected_write": [],
+    "unprotected_read": [
+     "Diag_MainFunction"
+    ],
+    "isr": [],
+    "volatile": false
+   }
+  ],
+  "lock_api_usage": {
+   "SchM_Enter_Diag_DIAG_EXCLUSIVE_AREA_0": 1,
+   "SchM_Exit_Diag_DIAG_EXCLUSIVE_AREA_0": 1,
+   "SuspendAllInterrupts": 1,
+   "ResumeAllInterrupts": 1,
+   "SchM_Enter_Diag_DIAG_EXCLUSIVE_AREA_1": 1,
+   "SchM_Exit_Diag_DIAG_EXCLUSIVE_AREA_1": 1,
+   "GetSpinlock": 6,
+   "ReleaseSpinlock": 7
+  }
+ },
+ "queues": {
+  "queue_structs": [
+   {
+    "name": "DiagQueue_Type",
+    "file": "DiagQueue.h",
+    "line": 10,
+    "index_fields": [
+     "head",
+     "tail",
+     "count"
+    ],
+    "fields": [
+     "buf",
+     "head",
+     "tail",
+     "count"
+    ]
+   }
+  ],
+  "queue_struct_names": [
+   "DiagQueue_Type"
+  ],
+  "instances": [
+   {
+    "name": "Diag_EventQueue",
+    "type": "DiagQueue_Type",
+    "file": "DiagMonitor.c",
+    "line": 7
+   }
+  ],
+  "functions": [
+   {
+    "function": "Diag_Init",
+    "file": "DiagMonitor.c",
+    "line": 18,
+    "role": [
+     "初期化/クリア"
+    ],
+    "queue_structs": [],
+    "queue_globals": [
+     "Diag_EventQueue"
+    ],
+    "calls_queue_ops": [],
+    "has_lock": true,
+    "always_called_in_cs": false,
+    "context": "",
+    "reached_from_isr": [],
+    "guards": []
+   },
+   {
+    "function": "Diag_AdcIsr",
+    "file": "DiagMonitor.c",
+    "line": 34,
+    "role": [],
+    "queue_structs": [],
+    "queue_globals": [
+     "Diag_EventQueue"
+    ],
+    "calls_queue_ops": [
+     "DiagQueue_Push"
+    ],
+    "has_lock": false,
+    "always_called_in_cs": false,
+    "context": "ISR",
+    "reached_from_isr": [
+     "Diag_AdcIsr"
+    ],
+    "guards": [
+     "(ch >= DIAG_MAX_SENSOR)"
+    ]
+   },
+   {
+    "function": "Diag_MainFunction",
+    "file": "DiagMonitor.c",
+    "line": 95,
+    "role": [],
+    "queue_structs": [],
+    "queue_globals": [
+     "Diag_EventQueue"
+    ],
+    "calls_queue_ops": [
+     "DiagQueue_Pop"
+    ],
+    "has_lock": false,
+    "always_called_in_cs": false,
+    "context": "TASK/周期",
+    "reached_from_isr": [],
+    "guards": [
+     "(Diag_State != DIAG_STATE_RUN)"
+    ]
+   },
+   {
+    "function": "DiagQueue_Push",
+    "file": "DiagQueue.c",
+    "line": 8,
+    "role": [
+     "投入(producer)"
+    ],
+    "queue_structs": [],
+    "queue_globals": [],
+    "calls_queue_ops": [],
+    "has_lock": true,
+    "always_called_in_cs": false,
+    "context": "",
+    "reached_from_isr": [
+     "Diag_AdcIsr"
+    ],
+    "guards": [
+     "(q == NULL_PTR)"
+    ]
+   },
+   {
+    "function": "DiagQueue_Pop",
+    "file": "DiagQueue.c",
+    "line": 30,
+    "role": [
+     "取出(consumer)"
+    ],
+    "queue_structs": [],
+    "queue_globals": [],
+    "calls_queue_ops": [],
+    "has_lock": true,
+    "always_called_in_cs": false,
+    "context": "",
+    "reached_from_isr": [],
+    "guards": [
+     "((q == NULL_PTR) || (out == NULL_PTR))",
+     "(q->count == 0u)"
+    ]
+   },
+   {
+    "function": "DiagQueue_GetCount",
+    "file": "DiagQueue.c",
+    "line": 49,
+    "role": [
+     "取出(consumer)",
+     "状態参照"
+    ],
+    "queue_structs": [],
+    "queue_globals": [],
+    "calls_queue_ops": [],
+    "has_lock": false,
+    "always_called_in_cs": false,
+    "context": "",
+    "reached_from_isr": [],
+    "guards": []
+   }
+  ]
+ },
+ "guards": {
+  "kind_counts": {
+   "早期リターン(入口ガード)": 6,
+   "範囲チェック": 2,
+   "エラー報告": 2,
+   "NULLチェック": 2,
+   "状態チェック": 1
+  },
+  "missing_null_check_candidates": [
+   {
+    "function": "DiagQueue_GetCount",
+    "file": "DiagQueue.c",
+    "line": 49,
+    "unchecked_pointer_params": [
+     "q"
+    ]
+   }
+  ]
+ },
+ "config": {
+  "switches": [
+   {
+    "macro": "ENGINE_TYPE",
+    "occurrences": 4,
+    "files": [
+     "DiagCfg.h",
+     "DiagMonitor.c"
+    ],
+    "functions": [
+     "Diag_CheckDpf",
+     "Diag_CheckEgr",
+     "Diag_CheckMisfire",
+     "Diag_MainFunction"
+    ],
+    "lines_affected": 42,
+    "defined_values": [
+     "ENGINE_DIESEL"
+    ],
+    "defined_in": [
+     "DiagCfg.h:6"
+    ],
+    "include_guard": false
+   },
+   {
+    "macro": "ENGINE_GASOLINE",
+    "occurrences": 2,
+    "files": [
+     "DiagMonitor.c"
+    ],
+    "functions": [
+     "Diag_CheckDpf",
+     "Diag_CheckEgr",
+     "Diag_CheckMisfire",
+     "Diag_MainFunction"
+    ],
+    "lines_affected": 38,
+    "defined_values": [
+     "1u"
+    ],
+    "defined_in": [
+     "DiagCfg.h:3"
+    ],
+    "include_guard": false
+   },
+   {
+    "macro": "ENGINE_DIESEL",
+    "occurrences": 1,
+    "files": [
+     "DiagMonitor.c"
+    ],
+    "functions": [],
+    "lines_affected": 2,
+    "defined_values": [
+     "2u"
+    ],
+    "defined_in": [
+     "DiagCfg.h:4"
+    ],
+    "include_guard": false
+   },
+   {
+    "macro": "DIAGCFG_H",
+    "occurrences": 1,
+    "files": [
+     "DiagCfg.h"
+    ],
+    "functions": [],
+    "lines_affected": 17,
+    "defined_values": [
+     ""
+    ],
+    "defined_in": [
+     "DiagCfg.h:2"
+    ],
+    "include_guard": true
+   },
+   {
+    "macro": "DIAGQUEUE_H",
+    "occurrences": 1,
+    "files": [
+     "DiagQueue.h"
+    ],
+    "functions": [],
+    "lines_affected": 18,
+    "defined_values": [
+     ""
+    ],
+    "defined_in": [
+     "DiagQueue.h:2"
+    ],
+    "include_guard": true
+   },
+   {
+    "macro": "STD_TYPES_H",
+    "occurrences": 1,
+    "files": [
+     "Std_Types.h"
+    ],
+    "functions": [],
+    "lines_affected": 17,
+    "defined_values": [
+     ""
+    ],
+    "defined_in": [
+     "Std_Types.h:2"
+    ],
+    "include_guard": true
+   }
+  ]
+ },
+ "diag": {
+  "ids": [
+   {
+    "id": "DEM_EVENT_DPF_CLOGGED",
+    "kinds": [
+     "Dem(イベント/DTC)"
+    ],
+    "apis": [
+     "Dem_SetEventStatus"
+    ],
+    "functions": [
+     "Diag_CheckDpf"
+    ]
+   },
+   {
+    "id": "DEM_EVENT_EGR_STUCK",
+    "kinds": [
+     "Dem(イベント/DTC)"
+    ],
+    "apis": [
+     "Dem_SetEventStatus"
+    ],
+    "functions": [
+     "Diag_CheckEgr"
+    ]
+   },
+   {
+    "id": "DEM_EVENT_MISFIRE",
+    "kinds": [
+     "Dem(イベント/DTC)"
+    ],
+    "apis": [
+     "Dem_SetEventStatus"
+    ],
+    "functions": [
+     "Diag_CheckMisfire"
+    ]
+   },
+   {
+    "id": "DEM_EVENT_O2_SENSOR",
+    "kinds": [
+     "Dem(イベント/DTC)"
+    ],
+    "apis": [
+     "Dem_SetEventStatus"
+    ],
+    "functions": [
+     "Diag_CheckMisfire"
+    ]
+   },
+   {
+    "id": "DEM_EVENT_SENSOR_RANGE",
+    "kinds": [
+     "Dem(イベント/DTC)"
+    ],
+    "apis": [
+     "Dem_SetEventStatus"
+    ],
+    "functions": [
+     "Diag_CheckSensorRange"
+    ]
+   },
+   {
+    "id": "e.eventId",
+    "kinds": [
+     "Dem(イベント/DTC)"
+    ],
+    "apis": [
+     "Dem_SetEventStatus"
+    ],
+    "functions": [
+     "Diag_MainFunction"
+    ]
+   },
+   {
+    "id": "DIAG_MODULE_ID",
+    "kinds": [
+     "Det(開発エラー)"
+    ],
+    "apis": [
+     "Det_ReportError"
+    ],
+    "functions": [
+     "DiagQueue_Push",
+     "Diag_MainFunction"
+    ]
+   }
+  ],
+  "api_counts": {
+   "Dem_SetEventStatus": 6,
+   "Det_ReportError": 2
+  }
+ }
+}

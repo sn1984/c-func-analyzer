@@ -1,0 +1,4 @@
+﻿グローバル変数,重要度,理由,保護ロック,保護して触る関数,排他なし書込,排他なし読取,ISR関連,volatile
+Diag_ErrorCounter,高,ISRと他の関数で共有され排他なし,,,Diag_AdcIsr Diag_CheckSensorRange,Diag_GetErrorCount,Diag_AdcIsr,False
+Diag_SensorRaw,高,排他区間内と区間外の両方でアクセス,ExclusiveArea(SchM):Diag_DIAG_EXCLUSIVE_AREA_0 割込み禁止:INTERRUPTS,Diag_CheckSensorRange Diag_Init,Diag_AdcIsr,,Diag_AdcIsr,True
+Diag_State,低,排他区間内と区間外の両方でアクセス,ExclusiveArea(SchM):Diag_DIAG_EXCLUSIVE_AREA_0,Diag_Init,,Diag_MainFunction,,False

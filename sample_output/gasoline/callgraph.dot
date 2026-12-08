@@ -1,0 +1,26 @@
+digraph callgraph {
+  rankdir=LR; node [shape=box, fontsize=10, fontname="Meiryo"];
+  subgraph "cluster_F01" { label="F01 Diag* (DiagMonitor.c)"; style=rounded;
+    "Diag_Init" [color="#c0392b"];
+    "Diag_AdcIsr" [color="#c0392b", style=filled, fillcolor="#fde2e2"];
+    "Diag_CheckSensorRange" [];
+    "Diag_GetErrorCount" [];
+  }
+  subgraph "cluster_F02" { label="F02 Diag* (DiagMonitor.c)"; style=rounded;
+    "Diag_CheckMisfire" [];
+    "Diag_CheckDpf" [color="#c0392b"];
+    "Diag_CheckEgr" [color="#c0392b"];
+    "Diag_MainFunction" [];
+  }
+  subgraph "cluster_F03" { label="F03 DiagQueue* (DiagQueue.c)"; style=rounded;
+    "DiagQueue_Push" [color="#c0392b"];
+    "DiagQueue_Pop" [color="#c0392b"];
+    "DiagQueue_GetCount" [];
+  }
+  "Diag_AdcIsr" -> "DiagQueue_Push";
+  "Diag_MainFunction" -> "DiagQueue_Pop";
+  "Diag_MainFunction" -> "Diag_CheckDpf";
+  "Diag_MainFunction" -> "Diag_CheckEgr";
+  "Diag_MainFunction" -> "Diag_CheckMisfire";
+  "Diag_MainFunction" -> "Diag_CheckSensorRange";
+}

@@ -1,0 +1,6 @@
+﻿変数,型,ファイル,行,static,extern,const,volatile,配列,初期値,読む関数,書く関数,関係機能,#if条件
+Diag_EventQueue,DiagQueue_Type,DiagMonitor.c,7,True,False,False,False,False,,,Diag_Init,F01,
+Diag_SensorRaw,uint16,DiagMonitor.c,8,True,False,False,True,True,,Diag_CheckSensorRange,Diag_AdcIsr Diag_Init,F01,
+Diag_State,uint8,DiagMonitor.c,9,True,False,False,False,False,0u,Diag_MainFunction,Diag_Init,F01 F02,
+Diag_ErrorCounter,uint32,DiagMonitor.c,10,True,False,False,False,False,,Diag_GetErrorCount,Diag_AdcIsr Diag_CheckSensorRange,F01,
+Diag_DpfPressure,uint16,DiagMonitor.c,12,True,False,False,False,False,,Diag_CheckDpf,,F02,(ENGINE_TYPE == ENGINE_DIESEL)

@@ -1,0 +1,10 @@
+﻿関数,ファイル,開始行,終了行,種別,ロック/リソース,取得API,解放API,読取グローバル,書込グローバル,区間内呼出し,外側のロック,早期解放行
+Diag_Init,DiagMonitor.c,21,30,ExclusiveArea(SchM),Diag_DIAG_EXCLUSIVE_AREA_0,SchM_Enter_Diag_DIAG_EXCLUSIVE_AREA_0,SchM_Exit_Diag_DIAG_EXCLUSIVE_AREA_0,,Diag_EventQueue Diag_SensorRaw Diag_State,,,
+Diag_CheckSensorRange,DiagMonitor.c,49,51,割込み禁止,INTERRUPTS,SuspendAllInterrupts,ResumeAllInterrupts,Diag_SensorRaw,,,,
+Diag_CheckDpf,DiagMonitor.c,71,78,ExclusiveArea(SchM),Diag_DIAG_EXCLUSIVE_AREA_1,SchM_Enter_Diag_DIAG_EXCLUSIVE_AREA_1,SchM_Exit_Diag_DIAG_EXCLUSIVE_AREA_1,Diag_DpfPressure,Diag_DpfPressure,Dem_SetEventStatus Dpf_ReadPressure,,
+Diag_CheckEgr,DiagMonitor.c,83,90,SpinLock,EGR_SPINLOCK,GetSpinlock,ReleaseSpinlock,,,Dem_SetEventStatus Egr_IsStuck,,
+Diag_CheckEgr,DiagMonitor.c,84,89,SpinLock,DIAG_QUEUE_SPINLOCK,GetSpinlock,ReleaseSpinlock,,,Dem_SetEventStatus Egr_IsStuck,SpinLock:EGR_SPINLOCK,
+DiagQueue_Push,DiagQueue.c,16,25,SpinLock,DIAG_QUEUE_SPINLOCK,GetSpinlock,ReleaseSpinlock,,,,,
+DiagQueue_Pop,DiagQueue.c,36,45,SpinLock,DIAG_QUEUE_SPINLOCK,GetSpinlock,ReleaseSpinlock,,,,,39
+Egr_Update,EgrCtrl.c,7,11,SpinLock,DIAG_QUEUE_SPINLOCK,GetSpinlock,ReleaseSpinlock,,Egr_Position,,,
+Egr_Update,EgrCtrl.c,8,10,SpinLock,EGR_SPINLOCK,GetSpinlock,ReleaseSpinlock,,Egr_Position,,SpinLock:DIAG_QUEUE_SPINLOCK,

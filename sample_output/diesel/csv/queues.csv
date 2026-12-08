@@ -1,0 +1,7 @@
+﻿関数,ファイル,行,役割,キュー構造体,キュー変数,呼ぶキュー操作,排他あり,常に排他内で呼ばれる,コンテキスト,ISRから到達
+Diag_Init,DiagMonitor.c,18,初期化/クリア,,Diag_EventQueue,,True,False,,
+Diag_AdcIsr,DiagMonitor.c,34,,,Diag_EventQueue,DiagQueue_Push,False,False,ISR,Diag_AdcIsr
+Diag_MainFunction,DiagMonitor.c,95,,,Diag_EventQueue,DiagQueue_Pop,False,False,TASK/周期,
+DiagQueue_Push,DiagQueue.c,8,投入(producer),,,,True,False,,Diag_AdcIsr
+DiagQueue_Pop,DiagQueue.c,30,取出(consumer),,,,True,False,,
+DiagQueue_GetCount,DiagQueue.c,49,取出(consumer) 状態参照,,,,False,False,,

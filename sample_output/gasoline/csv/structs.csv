@@ -1,0 +1,3 @@
+﻿名前,種別,ファイル,行,フィールド,キュー風,使用関数
+DiagQueue_EntryType,struct,DiagQueue.h,5,uint16 eventId uint8 status,False,Diag_MainFunction
+DiagQueue_Type,struct,DiagQueue.h,10,DiagQueue_EntryType[] buf uint8 head uint8 tail uint8 count,True,

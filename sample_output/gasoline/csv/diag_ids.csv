@@ -1,0 +1,8 @@
+﻿ID(第1引数),種別,API,呼ぶ関数
+DEM_EVENT_DPF_CLOGGED,Dem(イベント/DTC),Dem_SetEventStatus,Diag_CheckDpf
+DEM_EVENT_EGR_STUCK,Dem(イベント/DTC),Dem_SetEventStatus,Diag_CheckEgr
+DEM_EVENT_MISFIRE,Dem(イベント/DTC),Dem_SetEventStatus,Diag_CheckMisfire
+DEM_EVENT_O2_SENSOR,Dem(イベント/DTC),Dem_SetEventStatus,Diag_CheckMisfire
+DEM_EVENT_SENSOR_RANGE,Dem(イベント/DTC),Dem_SetEventStatus,Diag_CheckSensorRange
+e.eventId,Dem(イベント/DTC),Dem_SetEventStatus,Diag_MainFunction
+DIAG_MODULE_ID,Det(開発エラー),Det_ReportError,DiagQueue_Push Diag_MainFunction

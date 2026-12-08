@@ -1,0 +1,2 @@
+﻿種別,関数,ファイル,行,詳細
+排他区間内での return/goto,Diag_CheckDpf,DiagMonitor.c,76,ExclusiveArea(SchM):Diag_DIAG_EXCLUSIVE_AREA_1

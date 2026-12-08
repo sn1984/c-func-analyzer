@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+# 解析結果の出力先（任意の名前で出力した場合は適宜追加）
+out/
+*_cfa/
+compare_cfa/
+# 配置用の一時ファイル
+_cfa_package.zip

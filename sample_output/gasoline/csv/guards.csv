@@ -1,0 +1,7 @@
+﻿関数,ファイル,行,種別,条件,動作,対象引数,対象グローバル,エラー報告
+Diag_AdcIsr,DiagMonitor.c,37,早期リターン(入口ガード) 範囲チェック,(ch >= DIAG_MAX_SENSOR),return,,,
+Diag_CheckDpf,DiagMonitor.c,73,早期リターン(入口ガード) 範囲チェック,(Diag_DpfPressure > 800u),return,,Diag_DpfPressure,
+Diag_MainFunction,DiagMonitor.c,99,エラー報告 早期リターン(入口ガード) 状態チェック,(Diag_State != DIAG_STATE_RUN),return,,Diag_State,Det_ReportError
+DiagQueue_Push,DiagQueue.c,11,NULLチェック エラー報告 早期リターン(入口ガード),(q == NULL_PTR),return,q,,Det_ReportError
+DiagQueue_Pop,DiagQueue.c,32,NULLチェック 早期リターン(入口ガード),((q == NULL_PTR) || (out == NULL_PTR)),return,out q,,
+DiagQueue_Pop,DiagQueue.c,37,早期リターン(入口ガード),(q->count == 0u),return,q,,

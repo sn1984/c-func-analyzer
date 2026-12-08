@@ -1,0 +1,7 @@
+﻿マクロ,出現数,影響行数,定義値,定義場所,影響関数,ファイル,インクルードガード
+ENGINE_TYPE,4,42,ENGINE_DIESEL,DiagCfg.h:6,Diag_CheckDpf Diag_CheckEgr Diag_CheckMisfire Diag_MainFunction,DiagCfg.h DiagMonitor.c,False
+ENGINE_GASOLINE,2,38,1u,DiagCfg.h:3,Diag_CheckDpf Diag_CheckEgr Diag_CheckMisfire Diag_MainFunction,DiagMonitor.c,False
+ENGINE_DIESEL,1,2,2u,DiagCfg.h:4,,DiagMonitor.c,False
+DIAGCFG_H,1,17,,DiagCfg.h:2,,DiagCfg.h,True
+DIAGQUEUE_H,1,18,,DiagQueue.h:2,,DiagQueue.h,True
+STD_TYPES_H,1,17,,Std_Types.h:2,,Std_Types.h,True
